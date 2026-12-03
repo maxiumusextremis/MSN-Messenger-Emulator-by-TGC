@@ -6890,6 +6890,12 @@
 
     document.getElementById("btnSoundSettings").addEventListener("click", () => document.getElementById("soundModal").classList.add("open"));
     document.getElementById("closeSoundModal").addEventListener("click", () => document.getElementById("soundModal").classList.remove("open"));
+    document.getElementById("soundModal").addEventListener("click", e => {
+      if (e.target.id === "soundModal") document.getElementById("soundModal").classList.remove("open");
+    });
+    document.getElementById("uploadModeModal").addEventListener("click", e => {
+      if (e.target.id === "uploadModeModal") document.getElementById("closeUploadModeModal").click();
+    });
 
     document.getElementById("myStatusFrame").addEventListener("click", () => openAvatarPicker("me"));
     document.getElementById("meDpAvatar").addEventListener("click", () => openAvatarPicker("me"));
