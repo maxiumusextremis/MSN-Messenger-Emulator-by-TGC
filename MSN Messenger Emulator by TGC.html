@@ -8311,7 +8311,11 @@
       cw.style.left = Math.round(curL) + "px";
       cw.style.top = Math.round(curT) + "px";
     }
-    window.addEventListener("resize", clampChatPopupToViewport);
+    window.addEventListener("resize", () => {
+      clampChatPopupToViewport();
+      if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+      if (typeof hideContactHoverCard === "function") hideContactHoverCard();
+    });
 
     // ---- WLM 8.5 COLORIZE / THEME SWITCHER ----
     const WLM_THEME_KEY = "msn_tgc_wlm_theme_v1";
