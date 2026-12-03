@@ -8563,16 +8563,52 @@
     document.getElementById("btnToggleMute")?.addEventListener("click", toggleSoundMute);
     syncMuteBtnVisual();
 
-    // ---- PERSONAL MESSAGE PERSISTENCE ----
+    // ---- PERSONAL MESSAGE PERSISTENCE & PLAIN-TEXT SANITIZATION ----
     const MY_PSM_KEY = "msn_tgc_my_psm_v1";
     (function initPsmPersistence() {
       const psmEl = document.getElementById("myPsmBox");
       if (!psmEl) return;
+      const getDefaultPsms = () => Object.values(I18N).map(p => (p.psmPlaceholder || "").trim());
+      psmEl.addEventListener("focus", () => {
+        const cur = psmEl.textContent.trim();
+        if (getDefaultPsms().includes(cur)) {
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(psmEl);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch (_) {}
+        }
+      });
+      psmEl.addEventListener("paste", e => {
+        e.preventDefault();
+        const plain = ((e.clipboardData || window.clipboardData)?.getData("text/plain") || "").replace(/[\r\n]+/g, " ").trim();
+        if (!plain) return;
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && psmEl.contains(sel.anchorNode)) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const node = document.createTextNode(plain);
+          range.insertNode(node);
+          range.setStartAfter(node);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } else {
+          psmEl.textContent = (psmEl.textContent + plain).slice(0, 140);
+        }
+      });
       psmEl.addEventListener("blur", () => {
-        const txt = psmEl.textContent.trim();
-        const defaults = Object.values(I18N).map(p => (p.psmPlaceholder || "").trim());
+        const txt = psmEl.textContent.replace(/[\r\n]+/g, " ").trim();
+        const defaults = getDefaultPsms();
+        if (!txt) {
+          psmEl.textContent = t("psmPlaceholder");
+        } else {
+          psmEl.textContent = txt.slice(0, 140);
+        }
         try {
-          if (txt && !defaults.includes(txt)) localStorage.setItem(MY_PSM_KEY, txt);
+          if (txt && !defaults.includes(txt)) localStorage.setItem(MY_PSM_KEY, txt.slice(0, 140));
           else localStorage.removeItem(MY_PSM_KEY);
         } catch (_) {}
       });
