@@ -3930,9 +3930,16 @@
       return langPack[key] || I18N["en"][key] || key;
     }
 
-    function applyLanguage(langCode) {
+    function applyLanguage(langCode, persist = true) {
       state.lang = I18N[langCode] ? langCode : "en";
       document.documentElement.lang = state.lang;
+      if (persist) {
+        try { localStorage.setItem("msn_tgc_lang_v1", state.lang); } catch (_) {}
+      }
+      const mainSel = document.getElementById("languageSelect");
+      if (mainSel && mainSel.value !== state.lang) mainSel.value = state.lang;
+      const loginSel = document.getElementById("loginLangSelect");
+      if (loginSel && loginSel.value !== state.lang) loginSel.value = state.lang;
 
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
@@ -8470,6 +8477,24 @@
       const ta = document.getElementById("simMessageInput");
       if (!btn || !pop || !fontSel || !colorRow || !ta) return;
 
+      const FONT_KEY = "msn_tgc_compose_font_v1";
+      const COLOR_KEY = "msn_tgc_compose_color_v1";
+      try {
+        const sf = localStorage.getItem(FONT_KEY);
+        if (sf && [...fontSel.options].some(o => o.value === sf)) {
+          state.composeFont = sf;
+          fontSel.value = sf;
+        }
+        const sc = localStorage.getItem(COLOR_KEY);
+        if (sc) {
+          const matchDot = colorRow.querySelector(`.font-color-dot[data-color="${CSS.escape(sc)}"]`);
+          if (matchDot) {
+            state.composeColor = sc;
+            colorRow.querySelectorAll(".font-color-dot").forEach(d => d.classList.toggle("active", d === matchDot));
+          }
+        }
+      } catch (_) {}
+
       function applyComposePreview() {
         ta.style.fontFamily = state.composeFont || "Tahoma";
         ta.style.color = state.composeColor || "#003399";
@@ -8485,12 +8510,14 @@
       closeBtn?.addEventListener("click", () => pop.classList.remove("open"));
       fontSel.addEventListener("change", () => {
         state.composeFont = fontSel.value;
+        try { localStorage.setItem(FONT_KEY, state.composeFont); } catch (_) {}
         applyComposePreview();
       });
       colorRow.addEventListener("click", e => {
         const dot = e.target.closest("[data-color]");
         if (!dot) return;
         state.composeColor = dot.getAttribute("data-color");
+        try { localStorage.setItem(COLOR_KEY, state.composeColor); } catch (_) {}
         colorRow.querySelectorAll(".font-color-dot").forEach(d => d.classList.toggle("active", d === dot));
         applyComposePreview();
       });
@@ -9056,7 +9083,12 @@
 
     // Boot
     loadDemoArchive();
-    applyLanguage("en");
+    let initialLang = "en";
+    try {
+      const savedLang = localStorage.getItem("msn_tgc_lang_v1");
+      if (savedLang && I18N[savedLang]) initialLang = savedLang;
+    } catch (_) {}
+    applyLanguage(initialLang, false);
     try {
       const savedStatus = localStorage.getItem("msn_tgc_my_status_v1");
       if (savedStatus) applyMyStatusVisual(savedStatus, false);
