@@ -1411,7 +1411,7 @@
       box-shadow: 0 10px 26px rgba(10, 32, 56, 0.34);
       padding: 8px 10px;
       min-width: 254px;
-      max-width: 320px;
+      max-width: min(320px, calc(100vw - 16px));
     }
     .wlm-header-popover.open {
       display: block;
@@ -2025,6 +2025,7 @@
       position: fixed;
       z-index: 460;
       min-width: 196px;
+      max-width: calc(100vw - 16px);
       background: #f9fbfe;
       border: 1px solid #6b91b8;
       border-radius: 4px;
@@ -4732,7 +4733,8 @@
       drafts: {},
       chatBg: "white",
       isDemoArchive: true,
-      hasCustomUserEmail: false
+      hasCustomUserEmail: false,
+      archiveEpoch: 0
     };
 
     function pad2(n) {
@@ -6079,10 +6081,18 @@
         cSrch.value = "";
         document.getElementById("btnClearContactSearch")?.classList.remove("visible");
       }
+      if (typeof hideContactHoverCard === "function") hideContactHoverCard();
       if (mode === "replace") {
+        state.archiveEpoch = (state.archiveEpoch || 0) + 1;
         state.openChatIds = [];
         state.unreadChatIds.clear();
         state.drafts = {};
+        const mSrch = document.getElementById("msgSearchInput");
+        if (mSrch && mSrch.value) {
+          mSrch.value = "";
+          document.getElementById("btnClearMsgSearch")?.classList.remove("visible");
+        }
+        if (typeof stopChatWink === "function") stopChatWink();
         const cw = document.getElementById("chatWindow");
         if (cw) cw.classList.remove("popup-open", "minimized", "maximized", "focused");
       } else {
@@ -6832,7 +6842,14 @@
       soundEngine.playMessage();
       applyContactStatusAndGroups(state.contacts);
       renderContactList();
-      renderActiveChat();
+      const cw = document.getElementById("chatWindow");
+      if (cw && cw.classList.contains("popup-open") && !cw.classList.contains("minimized")) {
+        renderActiveChat();
+      } else {
+        if (!state.openChatIds.includes(contact.id)) state.openChatIds.push(contact.id);
+        state.unreadChatIds.add(contact.id);
+        if (typeof renderTaskbarChats === "function") renderTaskbarChats();
+      }
     }
 
     document.getElementById("btnSendSimMsg").addEventListener("click", sendSimulatedMessage);
@@ -7004,6 +7021,11 @@
       loginTimers = [];
       if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
       if (typeof hideContactHoverCard === "function") hideContactHoverCard();
+      if (typeof stopChatWink === "function") stopChatWink();
+      clearTimeout(toastTimeout);
+      document.getElementById("wlmToast")?.classList.remove("visible");
+      clearTimeout(miniFeedbackTimer);
+      document.getElementById("wlmMiniFeedback")?.classList.remove("visible");
       ["themeColorPopup", "musicPickerPopup", "fontPickerPopup", "emoPickerPopup", "winksPickerPopup", "chatBgPopup"].forEach(id => {
         document.getElementById(id)?.classList.remove("open");
       });
@@ -7047,6 +7069,7 @@
     // Functional colored vertical tabs
     document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(tabEl => {
       tabEl.addEventListener("click", () => {
+        if (typeof hideContactHoverCard === "function") hideContactHoverCard();
         const key = tabEl.getAttribute("data-vtab") || "all";
         document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(x => x.classList.toggle("active", x === tabEl));
         state.activeVtab = key;
@@ -7712,6 +7735,7 @@
     async function triggerAiPersonaReply(contact) {
       if (!contact || aiPersonaState.busyContactId === contact.id) return;
       aiPersonaState.busyContactId = contact.id;
+      const reqEpoch = state.archiveEpoch || 0;
 
       const strip = document.getElementById("chatInfoStrip");
       if (strip) {
@@ -7728,6 +7752,11 @@
         const reply = await callAiProvider(sysPrompt, turns);
         if (!reply) throw new Error("Empty AI reply");
 
+        // Discard stale in-flight reply if user replaced archive or contact no longer exists
+        if ((state.archiveEpoch || 0) !== reqEpoch || !state.contacts.some(c => c.id === contact.id)) {
+          return;
+        }
+
         contact.messages.push({
           senderRaw: contact.displayNameRaw,
           senderClean: contact.displayNameClean,
@@ -7739,8 +7768,10 @@
           isNudge: false
         });
 
-        // STRICT AUDIO RULE: Play official new-message sound when AI Persona reply arrives!
-        soundEngine.playMessage();
+        // STRICT AUDIO RULE: Play official new-message sound when AI Persona reply arrives (only while signed in)
+        if (document.getElementById("wlmLoginScreen")?.classList.contains("hidden")) {
+          soundEngine.playMessage();
+        }
         applyContactStatusAndGroups(state.contacts);
         renderContactList();
         const cw = document.getElementById("chatWindow");
@@ -7755,11 +7786,11 @@
           strip.innerHTML = `<span>🤖 <b>${escapeHtml(contact.displayNameClean)}</b> (${escapeHtml(aiPersonaState.provider)})</span>`;
         }
       } catch (err) {
-        if (strip) {
+        if ((state.archiveEpoch || 0) === reqEpoch && strip) {
           strip.innerHTML = `<span style="color:#9e1c1c;">⚠️ AI Persona: ${escapeHtml(err?.message || String(err))}</span>`;
         }
       } finally {
-        aiPersonaState.busyContactId = null;
+        if (aiPersonaState.busyContactId === contact.id) aiPersonaState.busyContactId = null;
       }
     }
 
@@ -7933,6 +7964,8 @@
       const contact = state.contacts.find(c => c.id === contactId);
       if (!contact) return;
 
+      if (typeof hideContactHoverCard === "function") hideContactHoverCard();
+      if (state.selectedContactId !== contactId && typeof stopChatWink === "function") stopChatWink();
       switchContactDraftAndSearch(state.selectedContactId, contactId);
       state.selectedContactId = contactId;
       state.renderedMsgLimit = 300;
@@ -7965,6 +7998,7 @@
 
       const chatWin = document.getElementById("chatWindow");
       if (!contactId || contactId === state.selectedContactId) {
+        if (typeof stopChatWink === "function") stopChatWink();
         chatWin.classList.remove("popup-open", "minimized", "maximized", "focused");
         if (document.activeElement && (chatWin.contains(document.activeElement) || document.getElementById("wlmTaskbar")?.contains(document.activeElement))) {
           document.activeElement.blur();
@@ -8057,6 +8091,7 @@
 
     document.getElementById("btnChatClose").addEventListener("click", () => closeChatPopup());
     document.getElementById("btnChatMin").addEventListener("click", () => {
+      if (typeof stopChatWink === "function") stopChatWink();
       document.getElementById("chatWindow").classList.add("minimized");
       if (document.activeElement) document.activeElement.blur();
       focusDesktopWindow(document.getElementById("contactsWindow"));
@@ -8332,8 +8367,13 @@
       function positionHeaderPopover(triggerEl, popEl) {
         if (!triggerEl || !popEl) return;
         const r = triggerEl.getBoundingClientRect();
-        const left = Math.max(10, Math.min(window.innerWidth - 280, r.left - 8));
-        const top = Math.min(window.innerHeight - 160, r.bottom + 6);
+        popEl.style.left = "0px";
+        popEl.style.top = "0px";
+        popEl.classList.add("open");
+        const pw = popEl.offsetWidth || 280;
+        const ph = popEl.offsetHeight || 160;
+        const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left - 8));
+        const top = Math.max(8, Math.min(window.innerHeight - ph - 36, r.bottom + 6));
         popEl.style.left = Math.round(left) + "px";
         popEl.style.top = Math.round(top) + "px";
       }
@@ -8344,7 +8384,6 @@
         if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
         if (willOpen) {
           positionHeaderPopover(themeBtn, themePop);
-          themePop?.classList.add("open");
         }
       });
       musicBtn?.addEventListener("click", e => {
@@ -8353,7 +8392,6 @@
         if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
         if (willOpen) {
           positionHeaderPopover(musicBtn, musicPop);
-          musicPop?.classList.add("open");
         }
       });
       document.getElementById("closeThemePopup")?.addEventListener("click", () => themePop?.classList.remove("open"));
@@ -8457,6 +8495,8 @@
       if (!scroll || !card) return;
 
       function showCardForRow(row) {
+        if (!row || !document.body.contains(row)) return;
+        if (!document.getElementById("wlmLoginScreen")?.classList.contains("hidden")) return;
         const cid = row.getAttribute("data-contact-id");
         const contact = state.contacts.find(c => c.id === cid);
         if (!contact) return;
@@ -8727,9 +8767,13 @@
           drop.appendChild(btn);
         });
         const r = trig.getBoundingClientRect();
-        drop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - 230, r.left))) + "px";
-        drop.style.top = Math.round(r.bottom + 2) + "px";
+        drop.style.left = "0px";
+        drop.style.top = "0px";
         drop.classList.add("open");
+        const dw = drop.offsetWidth || 230;
+        const dh = drop.offsetHeight || 180;
+        drop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - dw - 8, r.left))) + "px";
+        drop.style.top = Math.round(Math.max(8, Math.min(window.innerHeight - dh - 36, r.bottom + 2))) + "px";
       });
     })();
 
@@ -8791,11 +8835,15 @@
           menu.appendChild(btn);
         });
 
-        const left = Math.max(8, Math.min(window.innerWidth - 240, e.clientX));
-        const top = Math.max(8, Math.min(window.innerHeight - 210, e.clientY));
+        menu.style.left = "0px";
+        menu.style.top = "0px";
+        menu.classList.add("open");
+        const mw = menu.offsetWidth || 240;
+        const mh = menu.offsetHeight || 210;
+        const left = Math.max(8, Math.min(window.innerWidth - mw - 8, e.clientX));
+        const top = Math.max(8, Math.min(window.innerHeight - mh - 36, e.clientY));
         menu.style.left = Math.round(left) + "px";
         menu.style.top = Math.round(top) + "px";
-        menu.classList.add("open");
       });
 
       document.addEventListener("click", e => {
@@ -8823,6 +8871,11 @@
       { id: "zap",    emoji: "⚡", label: "Shock Zap" }
     ];
     let winkHideTimer = null;
+    function stopChatWink() {
+      clearTimeout(winkHideTimer);
+      winkHideTimer = null;
+      document.getElementById("chatWinkOverlay")?.classList.remove("playing");
+    }
     function playChatWink(wink, appendEvent = true) {
       const ov = document.getElementById("chatWinkOverlay");
       const ic = document.getElementById("chatWinkIcon");
