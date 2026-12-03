@@ -8110,8 +8110,8 @@
         if (!dragging) return;
         const desk = document.querySelector(".desktop-area");
         const deskRect = desk.getBoundingClientRect();
-        const nextLeft = Math.max(4, Math.min(deskRect.width - 140, origLeft + (e.clientX - startX)));
-        const nextTop = Math.max(4, Math.min(deskRect.height - 80, origTop + (e.clientY - startY)));
+        const nextLeft = Math.max(4, Math.min(deskRect.width - 180, origLeft + (e.clientX - startX)));
+        const nextTop = Math.max(4, Math.min(deskRect.height - 110, origTop + (e.clientY - startY)));
         winEl.style.left = nextLeft + "px";
         winEl.style.top = nextTop + "px";
       });
