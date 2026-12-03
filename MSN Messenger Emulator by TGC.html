@@ -370,33 +370,182 @@
     .desktop-area {
       flex: 1;
       display: flex;
-      gap: 14px;
-      padding: 12px 16px;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px 46px 16px;
       overflow: hidden;
       position: relative;
     }
 
+    /* Draggable & Floating Desktop Windows (Authentic WLM 8.5 behavior) */
+    .wlm-titlebar {
+      cursor: grab;
+    }
+    .wlm-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .contact-list-win {
+      width: 356px;
+      min-width: 300px;
+      max-width: 400px;
+      height: min(690px, calc(100% - 16px));
+      position: relative;
+      z-index: 20;
+      transition: box-shadow 0.16s ease;
+    }
+
+    .contact-list-win.floating-pos {
+      position: absolute;
+      margin: 0;
+    }
+
+    .contact-list-win.minimized {
+      display: none !important;
+    }
+
+    /* Floating Individual Conversation Pop-up Window (hidden until double-click on a contact!) */
+    #chatWindow.chat-win {
+      display: none;
+      position: absolute;
+      width: min(760px, calc(100vw - 410px));
+      min-width: 460px;
+      height: min(610px, calc(100% - 28px));
+      min-height: 420px;
+      z-index: 30;
+      resize: both;
+      overflow: hidden;
+      box-shadow: 0 20px 54px rgba(4, 18, 36, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    }
+
+    #chatWindow.chat-win.popup-open {
+      display: flex;
+      animation: wlmPopupIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #chatWindow.chat-win.popup-open.minimized {
+      display: none !important;
+    }
+
+    .chat-win.maximized {
+      left: 12px !important;
+      top: 10px !important;
+      width: calc(100% - 24px) !important;
+      height: calc(100% - 54px) !important;
+      min-width: 0 !important;
+      resize: none;
+    }
+
+    @keyframes wlmPopupIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .contact-dblclick-hint {
+      padding: 4px 10px;
+      font-size: 10.5px;
+      color: #4b6d8f;
+      background: #f0f6fc;
+      border-top: 1px solid #d4e4f2;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Classic Windows XP / Vista Bottom Taskbar for Open / Minimized Messenger Windows */
+    .wlm-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32px;
+      z-index: 600;
+      background: linear-gradient(180deg, #3c72ad 0%, #24538a 14%, #1a4172 52%, #1d4a80 90%, #163761 100%);
+      border-top: 1px solid #5f95cf;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .taskbar-item {
+      height: 24px;
+      max-width: 210px;
+      padding: 0 9px;
+      border-radius: 3px;
+      border: 1px solid #163860;
+      background: linear-gradient(180deg, #5288c4 0%, #376ca6 50%, #2b5b91 100%);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      flex-shrink: 0;
+    }
+
+    .taskbar-item:hover {
+      background: linear-gradient(180deg, #659bd4 0%, #447cb8 50%, #356aa3 100%);
+    }
+
+    .taskbar-item.active {
+      background: linear-gradient(180deg, #214975 0%, #1c3f66 100%);
+      border-color: #0e2847;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .taskbar-item.unread-flash {
+      animation: taskbarFlash 0.9s infinite alternate;
+    }
+
+    @keyframes taskbarFlash {
+      from { background: linear-gradient(180deg, #f3a13b 0%, #d97614 100%); border-color: #9e4f00; }
+      to   { background: linear-gradient(180deg, #5288c4 0%, #2b5b91 100%); border-color: #163860; }
+    }
+
+    .taskbar-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .taskbar-item-close {
+      font-size: 10px;
+      opacity: 0.78;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .taskbar-item-close:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    #wlmToast {
+      bottom: 42px !important;
+    }
+
     @media (max-width: 860px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow: auto;
-      }
       .desktop-area {
-        flex-direction: column;
-        overflow: visible;
-        padding: 10px;
+        padding: 8px 8px 42px 8px;
       }
       .contact-list-win {
         width: 100% !important;
-        max-width: none !important;
+        max-width: 420px !important;
         min-width: 0 !important;
-        height: 450px;
+        height: calc(100% - 8px);
       }
-      .chat-win {
-        width: 100% !important;
+      .chat-win.popup-open {
+        left: 6px !important;
+        top: 6px !important;
+        width: calc(100% - 12px) !important;
+        height: calc(100% - 46px) !important;
         min-width: 0 !important;
-        height: 540px;
+        resize: none;
       }
       .chat-avatars-col {
         width: 100% !important;
@@ -491,9 +640,6 @@
        LEFT WINDOW: CONTACT LIST
        ========================================================================= */
     .contact-list-win {
-      width: 336px;
-      min-width: 295px;
-      max-width: 375px;
       flex-shrink: 0;
     }
 
@@ -1098,9 +1244,8 @@
     /* =========================================================================
        RIGHT WINDOW: CONVERSATION
        ========================================================================= */
-    .chat-win {
-      flex: 1;
-      min-width: 360px;
+    .chat-win.focused {
+      z-index: 45;
     }
 
     .chat-win.nudging {
@@ -1845,9 +1990,9 @@
 
   <!-- Main Desktop Area -->
   <div class="desktop-area">
-    <!-- LEFT WINDOW: CONTACT LIST -->
-    <div class="wlm-window contact-list-win">
-      <div class="wlm-titlebar">
+    <!-- MAIN SINGLE WINDOW: CONTACT LIST -->
+    <div class="wlm-window contact-list-win" id="contactsWindow">
+      <div class="wlm-titlebar" id="contactsTitlebar">
         <div class="wlm-title-left">
           <svg width="16" height="16" viewBox="0 0 32 32">
             <path d="M16 14 C11 6, 3 6, 4 14 C5 19, 11 19, 15 17 Z" fill="#64c343"></path>
@@ -1855,14 +2000,12 @@
             <path d="M15 17 C10 19, 6 24, 10 27 C13 29, 15 24, 16 20 Z" fill="#f39c12"></path>
             <path d="M17 17 C22 19, 26 24, 22 27 C19 29, 17 24, 16 20 Z" fill="#e74c3c"></path>
           </svg>
-          <span>MSN Messenger Emulator by TGC</span>
+          <span>Windows Live Messenger</span>
           <span class="wlm-beta-tag">8.5</span>
         </div>
         <div class="wlm-win-controls">
-          <div class="wlm-win-ctrl">▾</div>
-          <div class="wlm-win-ctrl">_</div>
-          <div class="wlm-win-ctrl">□</div>
-          <div class="wlm-win-ctrl close">✕</div>
+          <div class="wlm-win-ctrl" id="btnContactsMin" title="Minimize">_</div>
+          <div class="wlm-win-ctrl close" id="btnContactsClose" title="Sign Out">✕</div>
         </div>
       </div>
 
@@ -1956,23 +2099,24 @@
         <div class="contacts-scroll" id="contactsScroll"></div>
       </div>
 
+      <div class="contact-dblclick-hint" id="contactDblClickHint">💡 Double-click a contact to open chat window</div>
       <div class="contact-footer">
         <span id="archiveStatsText">3 contacts • 7 msgs</span>
         <span style="color:#1b65b0;font-weight:700;">by TGC • Plus!</span>
       </div>
     </div>
 
-    <!-- RIGHT WINDOW: CONVERSATION -->
+    <!-- FLOATING POP-UP CONVERSATION WINDOW (OPENS ON DOUBLE-CLICK) -->
     <div class="wlm-window chat-win" id="chatWindow">
-      <div class="wlm-titlebar">
+      <div class="wlm-titlebar" id="chatTitlebar">
         <div class="wlm-title-left">
           <span>💬</span>
-          <span id="chatWinTitle">★ Joana ☆ (L) Summer!! (L) - Conversation</span>
+          <span id="chatWinTitle">Conversation</span>
         </div>
         <div class="wlm-win-controls">
-          <div class="wlm-win-ctrl">_</div>
-          <div class="wlm-win-ctrl">□</div>
-          <div class="wlm-win-ctrl close">✕</div>
+          <div class="wlm-win-ctrl" id="btnChatMin" title="Minimize">_</div>
+          <div class="wlm-win-ctrl" id="btnChatMax" title="Maximize">□</div>
+          <div class="wlm-win-ctrl close" id="btnChatClose" title="Close">✕</div>
         </div>
       </div>
 
@@ -2100,6 +2244,15 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- CLASSIC WINDOWS MESSENGER TASKBAR -->
+  <div class="wlm-taskbar" id="wlmTaskbar">
+    <button type="button" class="taskbar-item active" id="taskbarContactsBtn">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><circle cx="7.2" cy="6.6" r="3.1" fill="#7be043" stroke="#1e5e0a" stroke-width="1"></circle><path d="M2.2 16C2.2 12.6 4.4 10.8 7.2 10.8C10 10.8 12.2 12.6 12.2 16" fill="#66cc33" stroke="#1e5e0a" stroke-width="1"></path><circle cx="13.2" cy="7.4" r="2.9" fill="#64c0ff" stroke="#124a82" stroke-width="1"></circle><path d="M8.8 16.5C8.8 13.5 10.8 11.8 13.2 11.8C15.6 11.8 17.6 13.5 17.6 16.5" fill="#3b9ae8" stroke="#124a82" stroke-width="1"></path></svg>
+      <span class="taskbar-item-label">Windows Live Messenger</span>
+    </button>
+    <div id="wlmTaskbarChats" style="display:flex;align-items:center;gap:6px;"></div>
   </div>
 
   <!-- BOTTOM-LEFT ONLINE TOAST NOTIFICATION -->
@@ -3750,7 +3903,10 @@
       collapsedGroups: {},
       pendingImportContacts: null,
       renderedMsgLimit: 300,
-      activeVtab: "all"
+      activeVtab: "all",
+      openChatIds: [],
+      unreadChatIds: new Set(),
+      chatPopupPositioned: false
     };
 
     function pad2(n) {
@@ -4371,7 +4527,7 @@
             const starHtml = `<span class="contact-star">${c.hasStar ? "*" : ""}</span>`;
             const groupPill = c.isGroupChat ? `<span class="group-chat-pill">${escapeHtml(t("groupChatTag"))}</span>` : "";
             html += `
-              <div class="contact-row ${active}" onclick="selectContact('${c.id}')">
+              <div class="contact-row ${active}" onclick="selectContact('${c.id}')" ondblclick="openChatPopup('${c.id}')" title="${escapeHtml(tx('dblClickHint'))}">
                 ${starHtml}
                 <div class="contact-pawn">${createPawnSvg(c.status)}</div>
                 <div class="contact-info">
@@ -4608,7 +4764,17 @@
       const dropEl = clone.querySelector("#dropOverlay");
       if (dropEl) dropEl.classList.remove("active");
       const chatWinEl = clone.querySelector("#chatWindow");
-      if (chatWinEl) chatWinEl.classList.remove("nudging");
+      if (chatWinEl) {
+        chatWinEl.classList.remove("nudging", "popup-open", "minimized", "maximized", "focused");
+        chatWinEl.removeAttribute("style");
+      }
+      const contactsWinEl = clone.querySelector("#contactsWindow");
+      if (contactsWinEl) {
+        contactsWinEl.classList.remove("floating-pos", "minimized");
+        contactsWinEl.removeAttribute("style");
+      }
+      const tbChats = clone.querySelector("#wlmTaskbarChats");
+      if (tbChats) tbChats.innerHTML = "";
       const loginEl = clone.querySelector("#wlmLoginScreen");
       if (loginEl) loginEl.classList.remove("hidden");
       const loginSt = clone.querySelector("#wlmLoginStatus");
@@ -4709,7 +4875,7 @@
         return;
       }
       const cid = e.currentTarget.dataset.contactId;
-      if (cid) selectContact(cid);
+      if (cid) openChatPopup(cid);
       document.getElementById("wlmToast").classList.remove("visible");
     });
 
@@ -5161,7 +5327,8 @@
         aiNoKey: "Configure your {provider} API Key in 🤖 AI Personas first.",
         aiDnaHeader: "Extracted Persona DNA for {name}",
         aiDnaMsgs: "{n} real messages analyzed",
-        aiDnaNoMsgs: "No messages from this contact yet — will use nostalgic 2007/2008 MSN persona."
+        aiDnaNoMsgs: "No messages from this contact yet — will use nostalgic 2007/2008 MSN persona.",
+        dblClickHint: "💡 Double-click a contact to open chat window"
       },
       "pt-PT": {
         vAll: "Todos os Contactos", vGroups: "Conversas de Grupo (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contactos Online (>0 msgs)",
@@ -5179,7 +5346,8 @@
         aiNoKey: "Configura primeiro a tua API Key de {provider} em 🤖 Personas IA.",
         aiDnaHeader: "ADN da Persona extraído para {name}",
         aiDnaMsgs: "{n} mensagens reais analisadas",
-        aiDnaNoMsgs: "Ainda sem mensagens deste contacto — vai usar estilo nostálgico MSN 2007/2008."
+        aiDnaNoMsgs: "Ainda sem mensagens deste contacto — vai usar estilo nostálgico MSN 2007/2008.",
+        dblClickHint: "💡 Duplo clique num contacto para abrir a janela de conversa"
       },
       "pt-BR": {
         vAll: "Todos os Contatos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contatos Online (>0 msgs)",
@@ -5197,7 +5365,8 @@
         aiNoKey: "Configure primeiro sua API Key de {provider} em 🤖 Personas IA.",
         aiDnaHeader: "DNA da Persona extraído para {name}",
         aiDnaMsgs: "{n} mensagens reais analisadas",
-        aiDnaNoMsgs: "Sem mensagens deste contato ainda — usará estilo nostálgico MSN 2007/2008."
+        aiDnaNoMsgs: "Sem mensagens deste contato ainda — usará estilo nostálgico MSN 2007/2008.",
+        dblClickHint: "💡 Clique duas vezes em um contato para abrir a janela de conversa"
       },
       es: {
         vAll: "Todos los contactos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Conectados (>0 msgs)",
@@ -5278,6 +5447,8 @@
       setTxt("btnTestAiConn", "aiTest");
       setTxt("btnCancelAiModal", "aiCancel");
       setTxt("btnSaveAiModal", "aiSave");
+      const hintEl = document.getElementById("contactDblClickHint");
+      if (hintEl) hintEl.textContent = tx("dblClickHint");
       updateAiToggleVisual();
     }
 
@@ -5545,8 +5716,13 @@
         soundEngine.playMessage();
         applyContactStatusAndGroups(state.contacts);
         renderContactList();
-        if (state.selectedContactId === contact.id) {
+        const cw = document.getElementById("chatWindow");
+        if (state.selectedContactId === contact.id && cw && cw.classList.contains("popup-open") && !cw.classList.contains("minimized")) {
           renderActiveChat(true);
+        } else {
+          if (!state.openChatIds.includes(contact.id)) state.openChatIds.push(contact.id);
+          state.unreadChatIds.add(contact.id);
+          renderTaskbarChats();
         }
         if (strip) {
           strip.innerHTML = `<span>🤖 <b>${escapeHtml(contact.displayNameClean)}</b> (${escapeHtml(aiPersonaState.provider)})</span>`;
@@ -5689,9 +5865,226 @@
       }
     });
 
+    /* =========================================================================
+       9. FLOATING DESKTOP WINDOWS MANAGER (SINGLE CONTACT LIST + POP-UP CHATS)
+       ========================================================================= */
+    let topWindowZ = 40;
+    function focusDesktopWindow(winEl) {
+      if (!winEl) return;
+      topWindowZ++;
+      winEl.style.zIndex = String(topWindowZ);
+      const cw = document.getElementById("chatWindow");
+      const mw = document.getElementById("contactsWindow");
+      if (cw) cw.classList.toggle("focused", winEl === cw);
+      document.getElementById("taskbarContactsBtn")?.classList.toggle("active", winEl === mw && !mw.classList.contains("minimized"));
+      renderTaskbarChats();
+    }
+
+    function positionPopupNearContacts() {
+      const desk = document.querySelector(".desktop-area");
+      const contactsWin = document.getElementById("contactsWindow");
+      const chatWin = document.getElementById("chatWindow");
+      if (!desk || !chatWin) return;
+      const deskRect = desk.getBoundingClientRect();
+      if (deskRect.width <= 860) return;
+
+      if (contactsWin && !contactsWin.classList.contains("floating-pos")) {
+        const cW = contactsWin.offsetWidth || 356;
+        const cH = contactsWin.offsetHeight || Math.min(690, deskRect.height - 20);
+        const targetChatW = Math.min(760, Math.max(480, deskRect.width - cW - 56));
+        const totalW = cW + 18 + targetChatW;
+        const startX = Math.max(16, Math.round((deskRect.width - totalW) / 2));
+        const startY = Math.max(10, Math.round((deskRect.height - 40 - cH) / 2));
+
+        contactsWin.classList.add("floating-pos");
+        contactsWin.style.left = startX + "px";
+        contactsWin.style.top = startY + "px";
+        contactsWin.style.height = cH + "px";
+
+        chatWin.style.width = targetChatW + "px";
+        chatWin.style.height = Math.min(610, deskRect.height - 54) + "px";
+        chatWin.style.left = (startX + cW + 18) + "px";
+        chatWin.style.top = Math.max(14, startY + 12) + "px";
+      } else if (!state.chatPopupPositioned) {
+        const cRect = contactsWin ? contactsWin.getBoundingClientRect() : { right: 380, top: 60 };
+        const chatW = Math.min(760, Math.max(480, deskRect.width - 420));
+        const chatH = Math.min(610, deskRect.height - 54);
+        let left = (cRect.right - deskRect.left) + 18;
+        if (left + chatW > deskRect.width - 12) {
+          left = Math.max(16, deskRect.width - chatW - 20);
+        }
+        const top = Math.max(12, Math.min(deskRect.height - chatH - 44, (cRect.top - deskRect.top) + 10));
+        chatWin.style.width = chatW + "px";
+        chatWin.style.height = chatH + "px";
+        chatWin.style.left = Math.round(left) + "px";
+        chatWin.style.top = Math.round(top) + "px";
+      }
+      state.chatPopupPositioned = true;
+    }
+
+    function openChatPopup(contactId) {
+      const contact = state.contacts.find(c => c.id === contactId);
+      if (!contact) return;
+
+      state.selectedContactId = contactId;
+      state.renderedMsgLimit = 300;
+      if (!state.openChatIds.includes(contactId)) {
+        state.openChatIds.push(contactId);
+      }
+      state.unreadChatIds.delete(contactId);
+
+      const chatWin = document.getElementById("chatWindow");
+      positionPopupNearContacts();
+      chatWin.classList.remove("minimized");
+      chatWin.classList.add("popup-open");
+
+      renderContactList();
+      renderActiveChat(true);
+      focusDesktopWindow(chatWin);
+      renderTaskbarChats();
+      setTimeout(() => {
+        const inp = document.getElementById("simMessageInput");
+        if (inp) inp.focus();
+      }, 40);
+    }
+
+    function closeChatPopup(contactId = null) {
+      const targetId = contactId || state.selectedContactId;
+      state.openChatIds = state.openChatIds.filter(id => id !== targetId);
+      state.unreadChatIds.delete(targetId);
+
+      const chatWin = document.getElementById("chatWindow");
+      if (!contactId || contactId === state.selectedContactId) {
+        chatWin.classList.remove("popup-open", "minimized", "maximized", "focused");
+      }
+      renderTaskbarChats();
+      focusDesktopWindow(document.getElementById("contactsWindow"));
+    }
+
+    function renderTaskbarChats() {
+      const wrap = document.getElementById("wlmTaskbarChats");
+      if (!wrap) return;
+      const chatWin = document.getElementById("chatWindow");
+      const isChatVisible = chatWin && chatWin.classList.contains("popup-open") && !chatWin.classList.contains("minimized");
+
+      wrap.innerHTML = "";
+      state.openChatIds.forEach(cid => {
+        const contact = state.contacts.find(c => c.id === cid);
+        if (!contact) return;
+        const isCurrent = isChatVisible && state.selectedContactId === cid;
+        const isUnread = state.unreadChatIds.has(cid);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "taskbar-item" + (isCurrent ? " active" : "") + (isUnread ? " unread-flash" : "");
+        btn.innerHTML = `
+          <span>${createPawnSvg(contact.status)}</span>
+          <span class="taskbar-item-label">${escapeHtml(contact.displayNameClean)}</span>
+          <span class="taskbar-item-close" title="Close">✕</span>
+        `;
+        btn.addEventListener("click", e => {
+          if (e.target.classList.contains("taskbar-item-close")) {
+            e.stopPropagation();
+            closeChatPopup(cid);
+            return;
+          }
+          if (isCurrent) {
+            chatWin.classList.add("minimized");
+            renderTaskbarChats();
+          } else {
+            openChatPopup(cid);
+          }
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function makeWindowDraggable(winEl, handleEl) {
+      if (!winEl || !handleEl) return;
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      handleEl.addEventListener("mousedown", e => {
+        if (e.target.closest(".wlm-win-controls")) return;
+        if (winEl.classList.contains("maximized")) return;
+        const desk = document.querySelector(".desktop-area");
+        if (!desk || desk.getBoundingClientRect().width <= 860) return;
+
+        const deskRect = desk.getBoundingClientRect();
+        const winRect = winEl.getBoundingClientRect();
+        if (!winEl.classList.contains("floating-pos") && winEl.id === "contactsWindow") {
+          winEl.classList.add("floating-pos");
+          winEl.style.left = (winRect.left - deskRect.left) + "px";
+          winEl.style.top = (winRect.top - deskRect.top) + "px";
+          winEl.style.height = winRect.height + "px";
+        }
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = winEl.offsetLeft;
+        origTop = winEl.offsetTop;
+        focusDesktopWindow(winEl);
+        e.preventDefault();
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!dragging) return;
+        const desk = document.querySelector(".desktop-area");
+        const deskRect = desk.getBoundingClientRect();
+        const nextLeft = Math.max(4, Math.min(deskRect.width - 140, origLeft + (e.clientX - startX)));
+        const nextTop = Math.max(4, Math.min(deskRect.height - 80, origTop + (e.clientY - startY)));
+        winEl.style.left = nextLeft + "px";
+        winEl.style.top = nextTop + "px";
+      });
+
+      window.addEventListener("mouseup", () => { dragging = false; });
+      winEl.addEventListener("mousedown", () => focusDesktopWindow(winEl));
+    }
+
+    makeWindowDraggable(document.getElementById("contactsWindow"), document.getElementById("contactsTitlebar"));
+    makeWindowDraggable(document.getElementById("chatWindow"), document.getElementById("chatTitlebar"));
+
+    document.getElementById("btnChatClose").addEventListener("click", () => closeChatPopup());
+    document.getElementById("btnChatMin").addEventListener("click", () => {
+      document.getElementById("chatWindow").classList.add("minimized");
+      renderTaskbarChats();
+    });
+    document.getElementById("btnChatMax").addEventListener("click", () => {
+      const cw = document.getElementById("chatWindow");
+      cw.classList.toggle("maximized");
+      focusDesktopWindow(cw);
+    });
+    document.getElementById("chatTitlebar").addEventListener("dblclick", e => {
+      if (e.target.closest(".wlm-win-controls")) return;
+      document.getElementById("chatWindow").classList.toggle("maximized");
+    });
+
+    document.getElementById("btnContactsMin").addEventListener("click", () => {
+      const mw = document.getElementById("contactsWindow");
+      mw.classList.add("minimized");
+      document.getElementById("taskbarContactsBtn").classList.remove("active");
+    });
+    document.getElementById("btnContactsClose").addEventListener("click", openLoginPage);
+    document.getElementById("taskbarContactsBtn").addEventListener("click", () => {
+      const mw = document.getElementById("contactsWindow");
+      if (mw.classList.contains("minimized")) {
+        mw.classList.remove("minimized");
+      }
+      focusDesktopWindow(mw);
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button") return;
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (!document.getElementById("wlmLoginScreen").classList.contains("hidden")) return;
+      if (state.selectedContactId) openChatPopup(state.selectedContactId);
+    });
+
     // Boot
     loadDemoArchive();
     applyLanguage("en");
+    renderTaskbarChats();
     openLoginPage();
   </script>
 
