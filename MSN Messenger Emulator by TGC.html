@@ -400,16 +400,15 @@
       cursor: grabbing;
     }
 
-    /* Floating Movable Individual Conversation Pop-up (opens ON TOP of full-screen Contacts on double-click!) */
+    /* Floating Movable & 8-Direction Resizable Conversation Pop-up (opens ON TOP of full-screen Contacts on double-click!) */
     #chatWindow.chat-win {
       display: none;
       position: absolute;
       width: min(820px, calc(100% - 64px));
-      min-width: 460px;
+      min-width: 440px;
       height: min(620px, calc(100% - 68px));
-      min-height: 420px;
+      min-height: 380px;
       z-index: 80;
-      resize: both;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(3, 14, 30, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
     }
@@ -423,13 +422,51 @@
       display: none !important;
     }
 
-    .chat-win.maximized {
-      left: 12px !important;
-      top: 10px !important;
-      width: calc(100% - 24px) !important;
-      height: calc(100% - 54px) !important;
+    #chatWindow.chat-win.resizing {
+      user-select: none;
+      transition: none !important;
+    }
+
+    #chatWindow.chat-win.maximized {
+      left: 10px !important;
+      top: 8px !important;
+      width: calc(100% - 20px) !important;
+      height: calc(100% - 46px) !important;
       min-width: 0 !important;
-      resize: none;
+      min-height: 0 !important;
+    }
+
+    #chatWindow.chat-win.maximized .win-resizer,
+    #chatWindow.chat-win.maximized .win-resize-grip {
+      display: none;
+    }
+
+    .win-resizer {
+      position: absolute;
+      z-index: 30;
+    }
+    .win-resizer-n  { top: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+    .win-resizer-s  { bottom: 0; left: 8px; right: 14px; height: 6px; cursor: ns-resize; }
+    .win-resizer-e  { top: 8px; right: 0; bottom: 14px; width: 6px; cursor: ew-resize; }
+    .win-resizer-w  { top: 8px; left: 0; bottom: 8px; width: 6px; cursor: ew-resize; }
+    .win-resizer-ne { top: 0; right: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+    .win-resizer-nw { top: 0; left: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+    .win-resizer-sw { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+    .win-resizer-se { bottom: 0; right: 0; width: 15px; height: 15px; cursor: nwse-resize; z-index: 35; }
+
+    .win-resize-grip {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      z-index: 32;
+      background:
+        linear-gradient(135deg, transparent 42%, #7ea4c7 42%, #7ea4c7 52%, transparent 52%),
+        linear-gradient(135deg, transparent 62%, #7ea4c7 62%, #7ea4c7 72%, transparent 72%),
+        linear-gradient(135deg, transparent 82%, #7ea4c7 82%, #7ea4c7 92%, transparent 92%);
+      opacity: 0.85;
     }
 
     @keyframes wlmPopupIn {
@@ -557,9 +594,95 @@
     /* =========================================================================
        WINDOWS LIVE MESSENGER 8.1 / 8.5 WINDOW CHROME
        ========================================================================= */
+    /* Authentic Windows Live Messenger 8.5 Colorize Themes */
+    body {
+      --wlm-border: #41688f;
+      --wlm-tb-grad: linear-gradient(180deg, #527ba3 0%, #6f97bd 45%, #5c85ad 52%, #7ea6cb 100%);
+      --wlm-tb-border: #4d7399;
+      --wlm-hdr-grad: linear-gradient(180deg, #86add1 0%, #b5d2ec 48%, #dcebf8 88%, #eaf3fb 100%);
+      --wlm-hdr-border: #9cbcd9;
+      --wlm-bar-grad: linear-gradient(180deg, #e7f1fa 0%, #d4e6f6 100%);
+      --wlm-bar-border: #aec9e2;
+      --wlm-vtab-grad: linear-gradient(180deg, #d7e7f6 0%, #bed7ee 100%);
+      --wlm-action-grad: linear-gradient(180deg, #b8d5ee 0%, #d8e9f8 52%, #e8f3fc 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #f3f9ff 0%, #e4f1fc 100%);
+      --wlm-chat-bg: #e9f2fa;
+      --wlm-footer-grad: linear-gradient(180deg, #e7f1fa 0%, #cfe2f4 100%);
+    }
+    body[data-wlm-theme="green"] {
+      --wlm-border: #3a774b;
+      --wlm-tb-grad: linear-gradient(180deg, #438a56 0%, #5ea872 45%, #4b945e 52%, #72ba84 100%);
+      --wlm-tb-border: #3b7c4d;
+      --wlm-hdr-grad: linear-gradient(180deg, #8bc99b 0%, #bce3c6 48%, #e2f5e6 88%, #eefaf0 100%);
+      --wlm-hdr-border: #94c7a1;
+      --wlm-bar-grad: linear-gradient(180deg, #eaf7ed 0%, #d6eedb 100%);
+      --wlm-bar-border: #a5d3b0;
+      --wlm-vtab-grad: linear-gradient(180deg, #daf0df 0%, #bfe2c7 100%);
+      --wlm-action-grad: linear-gradient(180deg, #bce0c4 0%, #dcf2e1 52%, #ebf8ee 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #f4fcf6 0%, #e4f5e8 100%);
+      --wlm-chat-bg: #eaf6ed;
+      --wlm-footer-grad: linear-gradient(180deg, #eaf7ed 0%, #d0ebd6 100%);
+    }
+    body[data-wlm-theme="pink"] {
+      --wlm-border: #9c4a75;
+      --wlm-tb-grad: linear-gradient(180deg, #b35586 0%, #cc72a1 45%, #bb5c8d 52%, #da89b3 100%);
+      --wlm-tb-border: #9e4874;
+      --wlm-hdr-grad: linear-gradient(180deg, #df9cc0 0%, #f0c2dc 48%, #fae3f0 88%, #fdf0f7 100%);
+      --wlm-hdr-border: #d9a0be;
+      --wlm-bar-grad: linear-gradient(180deg, #fceef5 0%, #f5d8e8 100%);
+      --wlm-bar-border: #dfb3cb;
+      --wlm-vtab-grad: linear-gradient(180deg, #f6dfec 0%, #ebc5da 100%);
+      --wlm-action-grad: linear-gradient(180deg, #edc2da 0%, #f8dfed 52%, #fcf0f7 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #fff5fa 0%, #f9e6f0 100%);
+      --wlm-chat-bg: #f8ebf2;
+      --wlm-footer-grad: linear-gradient(180deg, #fceef5 0%, #f2d2e4 100%);
+    }
+    body[data-wlm-theme="purple"] {
+      --wlm-border: #5e4c8c;
+      --wlm-tb-grad: linear-gradient(180deg, #69549c 0%, #8570b8 45%, #725ca6 52%, #9a86c9 100%);
+      --wlm-tb-border: #5f4b8f;
+      --wlm-hdr-grad: linear-gradient(180deg, #a796cf 0%, #cbc0e6 48%, #e8e2f6 88%, #f3f0fa 100%);
+      --wlm-hdr-border: #b3a4d6;
+      --wlm-bar-grad: linear-gradient(180deg, #f0ecf9 0%, #e1d8f4 100%);
+      --wlm-bar-border: #bfb3dc;
+      --wlm-vtab-grad: linear-gradient(180deg, #e5def5 0%, #d1c6ec 100%);
+      --wlm-action-grad: linear-gradient(180deg, #cdc1e8 0%, #e5dff4 52%, #f1eef9 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #f8f6fd 0%, #ece7f8 100%);
+      --wlm-chat-bg: #efecf8;
+      --wlm-footer-grad: linear-gradient(180deg, #f0ecf9 0%, #dcd2f2 100%);
+    }
+    body[data-wlm-theme="graphite"] {
+      --wlm-border: #3d4854;
+      --wlm-tb-grad: linear-gradient(180deg, #434f5c 0%, #5f6d7d 45%, #4d5966 52%, #728091 100%);
+      --wlm-tb-border: #3b4652;
+      --wlm-hdr-grad: linear-gradient(180deg, #8b98a6 0%, #b8c2cd 48%, #dfe5eb 88%, #edf1f5 100%);
+      --wlm-hdr-border: #9da8b5;
+      --wlm-bar-grad: linear-gradient(180deg, #edf1f5 0%, #dce3ea 100%);
+      --wlm-bar-border: #b5c0cc;
+      --wlm-vtab-grad: linear-gradient(180deg, #e0e6ec 0%, #c8d2dc 100%);
+      --wlm-action-grad: linear-gradient(180deg, #c6cfd9 0%, #e0e6ec 52%, #eef2f5 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #f6f8fa 0%, #e7ecf1 100%);
+      --wlm-chat-bg: #eaeef2;
+      --wlm-footer-grad: linear-gradient(180deg, #edf1f5 0%, #d5dde5 100%);
+    }
+    body[data-wlm-theme="amber"] {
+      --wlm-border: #9c622b;
+      --wlm-tb-grad: linear-gradient(180deg, #b57231 0%, #d18e4d 45%, #be7b38 52%, #e0a365 100%);
+      --wlm-tb-border: #9e6228;
+      --wlm-hdr-grad: linear-gradient(180deg, #e5b27e 0%, #f3d2af 48%, #fcf0e1 88%, #fef7ee 100%);
+      --wlm-hdr-border: #dfb385;
+      --wlm-bar-grad: linear-gradient(180deg, #fdf4ea 0%, #f7e4ce 100%);
+      --wlm-bar-border: #e3c19b;
+      --wlm-vtab-grad: linear-gradient(180deg, #f8e7d4 0%, #eed3b5 100%);
+      --wlm-action-grad: linear-gradient(180deg, #efd0ae 0%, #fae7d2 52%, #fdf3e8 100%);
+      --wlm-peer-grad: linear-gradient(180deg, #fffaf4 0%, #faecdc 100%);
+      --wlm-chat-bg: #f8f0e6;
+      --wlm-footer-grad: linear-gradient(180deg, #fdf4ea 0%, #f4dec4 100%);
+    }
+
     .wlm-window {
       background: #ffffff;
-      border: 1px solid #41688f;
+      border: 1px solid var(--wlm-border);
       border-radius: 7px 7px 4px 4px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
       display: flex;
@@ -569,8 +692,8 @@
 
     .wlm-titlebar {
       height: 27px;
-      background: linear-gradient(180deg, #527ba3 0%, #6f97bd 45%, #5c85ad 52%, #7ea6cb 100%);
-      border-bottom: 1px solid #4d7399;
+      background: var(--wlm-tb-grad);
+      border-bottom: 1px solid var(--wlm-tb-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -640,13 +763,24 @@
     }
 
     .wlm8-header {
-      background: linear-gradient(180deg, #86add1 0%, #b5d2ec 48%, #dcebf8 88%, #eaf3fb 100%);
+      background: var(--wlm-hdr-grad);
       padding: 9px 10px 7px 10px;
-      border-bottom: 1px solid #9cbcd9;
+      border-bottom: 1px solid var(--wlm-hdr-border);
       display: flex;
       gap: 10px;
       position: relative;
+      overflow: visible;
     }
+    .wlm8-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 55% at 25% 0%, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0) 68%),
+        radial-gradient(ellipse 70% 60% at 88% 15%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 70%);
+    }
+    .wlm8-header > * { position: relative; z-index: 1; }
 
     .wlm8-photo-frame {
       width: 64px;
@@ -1011,12 +1145,18 @@
     }
 
     .wlm8-search-bar {
-      background: linear-gradient(180deg, #e7f1fa 0%, #d4e6f6 100%);
-      border-bottom: 1px solid #aec9e2;
+      background: var(--wlm-bar-grad);
+      border-bottom: 1px solid var(--wlm-bar-border);
       padding: 5px 7px;
       display: flex;
       align-items: center;
       gap: 5px;
+    }
+    .wlm8-bar-icon.sort-active {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #4f8ac4;
+      color: #124a82;
+      font-weight: 700;
     }
 
     .wlm8-search-input {
@@ -1069,8 +1209,8 @@
 
     .wlm8-vertical-tabs {
       width: 31px;
-      background: linear-gradient(180deg, #d7e7f6 0%, #bed7ee 100%);
-      border-right: 1px solid #9abbd9;
+      background: var(--wlm-vtab-grad);
+      border-right: 1px solid var(--wlm-bar-border);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1188,11 +1328,277 @@
       text-overflow: ellipsis;
     }
 
-    .contact-music-inline {
-      color: #1b65b0;
+    /* PERMANENT FEATURE: Clickable "What I'm Listening To" YouTube Music Links */
+    .contact-music-inline,
+    .contact-music-link {
+      color: #155fa8;
       text-decoration: underline;
       font-size: 11px;
-      margin-left: 3px;
+      margin-left: 2px;
+      cursor: pointer;
+      border-radius: 2px;
+      padding: 0 2px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .contact-music-link:hover {
+      color: #0b3f78;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .my-music-inline {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #29527a;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .my-music-inline.active {
+      display: flex;
+    }
+    .my-music-clear {
+      border: none;
+      background: transparent;
+      color: #5a7794;
+      cursor: pointer;
+      font-size: 10px;
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+    .my-music-clear:hover {
+      background: rgba(255,255,255,0.8);
+      color: #b71c1c;
+    }
+
+    .peer-music-bar {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: #2b547e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .peer-music-bar.visible {
+      display: flex;
+    }
+
+    /* Authentic WLM 8.5 Colorize & Music Popovers */
+    .wlm-header-popover {
+      display: none;
+      position: fixed;
+      top: 140px;
+      left: 88px;
+      z-index: 430;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5fc 100%);
+      border: 1px solid #6e98c2;
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(10, 32, 56, 0.34);
+      padding: 8px 10px;
+      min-width: 254px;
+      max-width: 320px;
+    }
+    .wlm-header-popover.open {
+      display: block;
+    }
+    .wlm-popover-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #163d66;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .theme-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .theme-swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #b5cde4;
+      background: #ffffff;
+      font-size: 10.5px;
+      color: #1d3c5c;
+      cursor: pointer;
+    }
+    .theme-swatch-btn:hover { border-color: #4683bf; background: #edf6fe; }
+    .theme-swatch-btn.active { border-color: #1b65b0; background: #d8ecfd; font-weight: 700; }
+    .theme-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.22);
+      flex-shrink: 0;
+    }
+    .music-preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 148px;
+      overflow-y: auto;
+      margin-bottom: 6px;
+    }
+    .music-preset-btn {
+      text-align: left;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: #ffffff;
+      color: #184a7c;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-preset-btn:hover {
+      background: #e1f0fe;
+      border-color: #8ab4db;
+    }
+
+    /* Authentic WLM 8.5 Contact Hover Card */
+    .wlm-contact-hovercard {
+      display: none;
+      position: fixed;
+      z-index: 420;
+      width: 292px;
+      background: linear-gradient(180deg, #f8fbff 0%, #e4f0fb 100%);
+      border: 1px solid #6b94bc;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(8, 28, 52, 0.36), inset 0 1px 0 rgba(255,255,255,0.9);
+      padding: 9px 10px;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .wlm-contact-hovercard.visible {
+      display: flex;
+    }
+    .hovercard-dp {
+      width: 58px;
+      height: 58px;
+      padding: 2px;
+      background: #ffffff;
+      border: 1px solid #7ea6cc;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(15, 42, 68, 0.25);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .hovercard-dp img, .hovercard-dp svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+    }
+    .hovercard-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 11px;
+      color: #1b3854;
+    }
+    .hovercard-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #102a43;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hovercard-email {
+      font-size: 10px;
+      color: #4b6c8c;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .hovercard-music {
+      margin-top: 4px;
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hovercard-actions {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hovercard-chat-btn {
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid #6b99c7;
+      background: linear-gradient(180deg, #ffffff 0%, #d4e8fb 100%);
+      color: #123e6b;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hovercard-chat-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #b9daf9 100%);
+    }
+
+    /* Classic WLM 8.5 Conversation Status Footer & Compose Font Picker */
+    .chat-status-footer {
+      height: 22px;
+      background: var(--wlm-footer-grad);
+      border-top: 1px solid var(--wlm-bar-border);
+      padding: 0 22px 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #385a7c;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .font-picker-popup {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 6px;
+      z-index: 160;
+      width: 248px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5fc 100%);
+      border: 1px solid #6e98c2;
+      border-radius: 6px;
+      box-shadow: 0 8px 22px rgba(10, 32, 56, 0.28);
+      padding: 8px 9px;
+    }
+    .font-picker-popup.open { display: block; }
+    .font-color-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .font-color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #8aa8c4;
+      cursor: pointer;
+    }
+    .font-color-dot.active {
+      box-shadow: 0 0 0 2px #1b65b0;
+      transform: scale(1.1);
     }
 
     .contact-subline {
@@ -1226,8 +1632,8 @@
 
     .contact-footer {
       height: 30px;
-      background: linear-gradient(180deg, #e7f1fa 0%, #cfe2f4 100%);
-      border-top: 1px solid #aec9e2;
+      background: var(--wlm-footer-grad);
+      border-top: 1px solid var(--wlm-bar-border);
       padding: 0 8px;
       display: flex;
       align-items: center;
@@ -1240,8 +1646,8 @@
     /* =========================================================================
        RIGHT WINDOW: CONVERSATION
        ========================================================================= */
-    .chat-win.focused {
-      z-index: 45;
+    #chatWindow.chat-win.focused {
+      z-index: 95;
     }
 
     .chat-win.nudging {
@@ -1262,8 +1668,8 @@
 
     .chat-actionbar {
       min-height: 31px;
-      background: linear-gradient(180deg, #b8d5ee 0%, #d8e9f8 52%, #e8f3fc 100%);
-      border-bottom: 1px solid #9abbd9;
+      background: var(--wlm-action-grad);
+      border-bottom: 1px solid var(--wlm-bar-border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1299,8 +1705,8 @@
     }
 
     .chat-peer-banner {
-      background: linear-gradient(180deg, #f3f9ff 0%, #e4f1fc 100%);
-      border-bottom: 1px solid #bfd7ed;
+      background: var(--wlm-peer-grad);
+      border-bottom: 1px solid var(--wlm-bar-border);
       padding: 6px 12px;
       display: flex;
       align-items: center;
@@ -1357,7 +1763,7 @@
       flex: 1;
       display: flex;
       overflow: hidden;
-      background: #e9f2fa;
+      background: var(--wlm-chat-bg);
       padding: 8px;
       gap: 8px;
     }
@@ -2008,29 +2414,7 @@
       <!-- Slate-Blue Header with Classic Photo Frame -->
       <div class="wlm8-header">
         <div class="wlm8-photo-frame avatar-clickable" id="myStatusFrame" title="Click to change display picture">
-          <div class="wlm8-photo-inner" id="myHeaderAvatar"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wlmSilBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e3f0fc"></stop>
-          <stop offset="55%" stop-color="#c3def7"></stop>
-          <stop offset="100%" stop-color="#a2c9ee"></stop>
-        </linearGradient>
-        <radialGradient id="wlmSilHead" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stop-color="#ffffff"></stop>
-          <stop offset="48%" stop-color="#9ec5eb"></stop>
-          <stop offset="100%" stop-color="#5a8fc4"></stop>
-        </radialGradient>
-        <linearGradient id="wlmSilBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#d2e7fa"></stop>
-          <stop offset="45%" stop-color="#8bb8e6"></stop>
-          <stop offset="100%" stop-color="#4e83b8"></stop>
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" fill="url(#wlmSilBg)"></rect>
-      <path d="M16 98 C16 62, 84 62, 84 98 Z" fill="url(#wlmSilBody)" stroke="#4c7eb0" stroke-width="1.8"></path>
-      <circle cx="50" cy="39" r="20" fill="url(#wlmSilHead)" stroke="#4c7eb0" stroke-width="1.8"></circle>
-      <ellipse cx="43" cy="31" rx="6" ry="3.4" fill="#ffffff" opacity="0.65" transform="rotate(-24 43 31)"></ellipse>
-    </svg></div>
+          <div class="wlm8-photo-inner" id="myHeaderAvatar"></div>
         </div>
         <div class="wlm8-user-col">
           <div>
@@ -2039,25 +2423,30 @@
               <span class="wlm8-status-dropdown" id="myStatusLabel">(Online) ▾</span>
             </div>
             <div class="wlm8-psm" id="myPsmBox" contenteditable="true" spellcheck="false">&lt;Type a personal message&gt; ▾</div>
+            <div class="my-music-inline" id="myMusicRow">
+              <span>🎧</span>
+              <span id="myMusicLinkSlot"></span>
+              <button type="button" class="my-music-clear" id="btnClearMyMusic" title="Stop showing music">✕</button>
+            </div>
           </div>
 
           <div class="wlm8-shortcut-row">
-            <div class="wlm8-sc-btn" title="Hotmail">
+            <div class="wlm8-sc-btn" id="btnShortcutMail" title="Windows Live Hotmail">
               <span>✉️</span><span>(16)</span>
             </div>
-            <div class="wlm8-sc-btn" title="Contacts">
+            <div class="wlm8-sc-btn" id="btnShortcutFolder" title="Open Logs Folder">
               <span>📂</span><span id="totalSessionsBadge">(3)</span>
             </div>
             <div class="wlm8-sc-btn" id="btnExportEmails" title="Copy all extracted emails">📇</div>
-            <div class="wlm8-sc-btn" title="Calls">📞</div>
-            <div class="wlm8-sc-btn" title="Theme">🖌️</div>
+            <div class="wlm8-sc-btn" id="btnMyMusicToggle" title="What I'm Listening To (YouTube)">🎧</div>
+            <div class="wlm8-sc-btn" id="btnThemeColorize" title="Colorize Windows Live Messenger 8.5">🖌️</div>
           </div>
         </div>
       </div>
 
       <!-- Search Bar -->
       <div class="wlm8-search-bar">
-        <div class="wlm8-bar-icon">
+        <div class="wlm8-bar-icon" title="Contacts">
           <svg width="16" height="16" viewBox="0 0 24 24">
             <circle cx="9" cy="8" r="3.5" fill="#2c8fd6"></circle>
             <path d="M3 19 C3 14.5, 15 14.5, 15 19 Z" fill="#2c8fd6"></path>
@@ -2066,8 +2455,8 @@
           </svg>
         </div>
         <input type="text" class="wlm8-search-input" id="contactSearchInput" placeholder="Find a contact or e-mail...">
-        <div class="wlm8-bar-icon">➕</div>
-        <div class="wlm8-bar-icon">⇅</div>
+        <div class="wlm8-bar-icon" id="btnQuickAddFiles" title="Import chat files (.xml / .ple)">➕</div>
+        <div class="wlm8-bar-icon" id="btnSortContacts" title="Sort contacts (Most messages / A-Z)">⇅</div>
       </div>
 
       <!-- Vertical Tabs + Contact List -->
@@ -2133,17 +2522,11 @@
 
       <div class="chat-peer-banner">
         <div class="peer-banner-left">
-          <div class="peer-banner-name" id="peerDisplayName"><span style="color:#9c009c">★ Joana ☆</span> <span style="color:#ff00ff"><span class="msn-emoticon anim-pulse" title="(L)"><svg viewBox="0 0 24 24"><path d="M12 20.5 C12 20.5 3.5 14.8 3.5 8.8 C3.5 5.8 5.8 3.8 8.4 3.8 C10.2 3.8 11.5 4.8 12 6 C12.5 4.8 13.8 3.8 15.6 3.8 C18.2 3.8 20.5 5.8 20.5 8.8 C20.5 14.8 12 20.5 12 20.5 Z" fill="#e53935" stroke="#8e0000" stroke-width="1.2"></path></svg></span> Summer!! <span class="msn-emoticon anim-pulse" title="(L)"><svg viewBox="0 0 24 24"><path d="M12 20.5 C12 20.5 3.5 14.8 3.5 8.8 C3.5 5.8 5.8 3.8 8.4 3.8 C10.2 3.8 11.5 4.8 12 6 C12.5 4.8 13.8 3.8 15.6 3.8 C18.2 3.8 20.5 5.8 20.5 8.8 C20.5 14.8 12 20.5 12 20.5 Z" fill="#e53935" stroke="#8e0000" stroke-width="1.2"></path></svg></span></span></div>
-          <div id="peerEmailsContainer">
-          <span class="peer-email-chip" onclick="copyText('joaninha_2007@hotmail.com')">
-            📧 <span>joaninha_2007@hotmail.com</span>
-          </span>
+          <div class="peer-banner-name" id="peerDisplayName"></div>
+          <div id="peerEmailsContainer"></div>
+          <div class="peer-music-bar" id="peerMusicContainer"></div>
         </div>
-        </div>
-        <div class="peer-banner-meta" id="peerSessionMeta">
-        <div><b>5</b> messages</div>
-        <div>🎨 Messenger Plus! Live</div>
-      </div>
+        <div class="peer-banner-meta" id="peerSessionMeta"></div>
       </div>
 
       <div class="chat-main-split">
@@ -2163,7 +2546,29 @@
               </div>
               <div class="emo-picker-grid" id="emoPickerGrid"></div>
             </div>
+            <div class="font-picker-popup" id="fontPickerPopup">
+              <div class="wlm-popover-title">
+                <span id="fontPopupTitle">🔤 Font &amp; Color</span>
+                <button type="button" id="closeFontPicker" style="border:none;background:none;cursor:pointer;font-weight:700;color:#41688f;">✕</button>
+              </div>
+              <select class="wlm8-search-input" id="composeFontSelect" style="width:100%;">
+                <option value="Tahoma">Tahoma (Classic MSN)</option>
+                <option value="Comic Sans MS">Comic Sans MS</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Trebuchet MS">Trebuchet MS</option>
+                <option value="Georgia">Georgia</option>
+              </select>
+              <div class="font-color-row" id="composeColorRow">
+                <span class="font-color-dot active" data-color="#003399" style="background:#003399;" title="Classic Blue"></span>
+                <span class="font-color-dot" data-color="#111111" style="background:#111111;" title="Black"></span>
+                <span class="font-color-dot" data-color="#800080" style="background:#800080;" title="Purple"></span>
+                <span class="font-color-dot" data-color="#b71c1c" style="background:#b71c1c;" title="Crimson"></span>
+                <span class="font-color-dot" data-color="#006633" style="background:#006633;" title="Forest Green"></span>
+                <span class="font-color-dot" data-color="#d84315" style="background:#d84315;" title="Burnt Orange"></span>
+              </div>
+            </div>
             <div class="compose-toolbar">
+              <button type="button" class="c-tool" id="btnComposeFont" title="Change Font &amp; Color"><b>A</b></button>
               <button type="button" class="c-tool" id="btnInsertEmo" data-i18n="emoticonsBtn">😊 Emoticons</button>
               <button type="button" class="c-tool" id="btnComposeNudge">🫨 Nudge</button>
               <button type="button" class="c-tool" id="btnPlusColorSample">[c=4]Plus![/c]</button>
@@ -2182,62 +2587,64 @@
         <div class="chat-avatars-col">
           <div class="chat-dp-card">
             <div class="chat-dp-frame" id="peerDpFrame">
-              <div class="chat-dp-inner avatar-clickable" id="peerDpAvatar" title="Click to change contact picture"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wlmSilBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e3f0fc"></stop>
-          <stop offset="55%" stop-color="#c3def7"></stop>
-          <stop offset="100%" stop-color="#a2c9ee"></stop>
-        </linearGradient>
-        <radialGradient id="wlmSilHead" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stop-color="#ffffff"></stop>
-          <stop offset="48%" stop-color="#9ec5eb"></stop>
-          <stop offset="100%" stop-color="#5a8fc4"></stop>
-        </radialGradient>
-        <linearGradient id="wlmSilBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#d2e7fa"></stop>
-          <stop offset="45%" stop-color="#8bb8e6"></stop>
-          <stop offset="100%" stop-color="#4e83b8"></stop>
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" fill="url(#wlmSilBg)"></rect>
-      <path d="M16 98 C16 62, 84 62, 84 98 Z" fill="url(#wlmSilBody)" stroke="#4c7eb0" stroke-width="1.8"></path>
-      <circle cx="50" cy="39" r="20" fill="url(#wlmSilHead)" stroke="#4c7eb0" stroke-width="1.8"></circle>
-      <ellipse cx="43" cy="31" rx="6" ry="3.4" fill="#ffffff" opacity="0.65" transform="rotate(-24 43 31)"></ellipse>
-    </svg></div>
+              <div class="chat-dp-inner avatar-clickable" id="peerDpAvatar" title="Click to change contact picture"></div>
             </div>
-            <div class="chat-dp-label" id="peerDpLabel">★ Joana ☆ (L) Summer!! (L)</div>
+            <div class="chat-dp-label" id="peerDpLabel"></div>
           </div>
 
           <div class="chat-dp-card">
             <div class="chat-dp-frame" id="meDpFrame">
-              <div class="chat-dp-inner avatar-clickable" id="meDpAvatar" title="Click to change display picture"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wlmSilBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e3f0fc"></stop>
-          <stop offset="55%" stop-color="#c3def7"></stop>
-          <stop offset="100%" stop-color="#a2c9ee"></stop>
-        </linearGradient>
-        <radialGradient id="wlmSilHead" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stop-color="#ffffff"></stop>
-          <stop offset="48%" stop-color="#9ec5eb"></stop>
-          <stop offset="100%" stop-color="#5a8fc4"></stop>
-        </radialGradient>
-        <linearGradient id="wlmSilBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#d2e7fa"></stop>
-          <stop offset="45%" stop-color="#8bb8e6"></stop>
-          <stop offset="100%" stop-color="#4e83b8"></stop>
-        </linearGradient>
-      </defs>
-      <rect width="100" height="100" fill="url(#wlmSilBg)"></rect>
-      <path d="M16 98 C16 62, 84 62, 84 98 Z" fill="url(#wlmSilBody)" stroke="#4c7eb0" stroke-width="1.8"></path>
-      <circle cx="50" cy="39" r="20" fill="url(#wlmSilHead)" stroke="#4c7eb0" stroke-width="1.8"></circle>
-      <ellipse cx="43" cy="31" rx="6" ry="3.4" fill="#ffffff" opacity="0.65" transform="rotate(-24 43 31)"></ellipse>
-    </svg></div>
+              <div class="chat-dp-inner avatar-clickable" id="meDpAvatar" title="Click to change display picture"></div>
             </div>
             <div class="chat-dp-label" id="meDpLabel">Tiago</div>
           </div>
         </div>
+      </div>
+
+      <!-- Classic WLM 8.5 Bottom Conversation Status Bar -->
+      <div class="chat-status-footer" id="chatFooterStatus"></div>
+
+      <!-- 8-Direction Floating Pop-up Resize Handles + Classic Diagonal Grip -->
+      <div class="win-resizer win-resizer-n" data-resize="n"></div>
+      <div class="win-resizer win-resizer-s" data-resize="s"></div>
+      <div class="win-resizer win-resizer-e" data-resize="e"></div>
+      <div class="win-resizer win-resizer-w" data-resize="w"></div>
+      <div class="win-resizer win-resizer-ne" data-resize="ne"></div>
+      <div class="win-resizer win-resizer-nw" data-resize="nw"></div>
+      <div class="win-resizer win-resizer-sw" data-resize="sw"></div>
+      <div class="win-resizer win-resizer-se" data-resize="se"></div>
+      <div class="win-resize-grip"></div>
+    </div>
+
+    <!-- Authentic WLM 8.5 Contact Hover Card -->
+    <div class="wlm-contact-hovercard" id="contactHoverCard"></div>
+
+    <!-- WLM 8.5 Colorize Popover (top-level so it always floats above chat pop-ups) -->
+    <div class="wlm-header-popover" id="themeColorPopup">
+      <div class="wlm-popover-title">
+        <span id="themePopupTitle">🖌️ WLM 8.5 Colorize</span>
+        <button type="button" id="closeThemePopup" style="border:none;background:none;cursor:pointer;font-weight:700;color:#41688f;">✕</button>
+      </div>
+      <div class="theme-swatch-grid" id="themeSwatchGrid">
+        <button type="button" class="theme-swatch-btn active" data-theme-choice="blue"><span class="theme-dot" style="background:#5c85ad;"></span>Slate Blue</button>
+        <button type="button" class="theme-swatch-btn" data-theme-choice="green"><span class="theme-dot" style="background:#4b945e;"></span>Emerald</button>
+        <button type="button" class="theme-swatch-btn" data-theme-choice="pink"><span class="theme-dot" style="background:#bb5c8d;"></span>Hot Pink</button>
+        <button type="button" class="theme-swatch-btn" data-theme-choice="purple"><span class="theme-dot" style="background:#725ca6;"></span>Violet</button>
+        <button type="button" class="theme-swatch-btn" data-theme-choice="graphite"><span class="theme-dot" style="background:#4d5966;"></span>Graphite</button>
+        <button type="button" class="theme-swatch-btn" data-theme-choice="amber"><span class="theme-dot" style="background:#be7b38;"></span>Amber</button>
+      </div>
+    </div>
+
+    <!-- What I'm Listening To (YouTube) Popover -->
+    <div class="wlm-header-popover" id="musicPickerPopup">
+      <div class="wlm-popover-title">
+        <span id="musicPopupTitle">🎧 What I'm Listening To</span>
+        <button type="button" id="closeMusicPopup" style="border:none;background:none;cursor:pointer;font-weight:700;color:#41688f;">✕</button>
+      </div>
+      <div class="music-preset-list" id="musicPresetList"></div>
+      <div style="display:flex;gap:4px;">
+        <input type="text" class="wlm8-search-input" id="customMusicInput" placeholder="Artist - Song...">
+        <button type="button" class="hovercard-chat-btn" id="btnApplyCustomMusic">OK</button>
       </div>
     </div>
   </div>
@@ -3144,7 +3551,14 @@
         el.textContent = t(key);
       });
 
-      document.getElementById("myPsmBox").textContent = t("psmPlaceholder");
+      const psmEl = document.getElementById("myPsmBox");
+      if (psmEl) {
+        const curPsm = psmEl.textContent.trim();
+        const defaultPsms = Object.values(I18N).map(p => (p.psmPlaceholder || "").trim());
+        if (!curPsm || defaultPsms.includes(curPsm)) {
+          psmEl.textContent = t("psmPlaceholder");
+        }
+      }
       document.getElementById("contactSearchInput").placeholder = t("searchContactPlaceholder");
       document.getElementById("msgSearchInput").placeholder = t("searchChatPlaceholder");
       document.getElementById("simMessageInput").placeholder = t("composePlaceholder");
@@ -3902,7 +4316,11 @@
       activeVtab: "all",
       openChatIds: [],
       unreadChatIds: new Set(),
-      chatPopupPositioned: false
+      chatPopupPositioned: false,
+      sortMode: "messages",
+      composeFont: "Tahoma",
+      composeColor: "#003399",
+      myMusic: ""
     };
 
     function pad2(n) {
@@ -4500,6 +4918,13 @@
         const g = grouped[c.groupKey] ? c.groupKey : (c.messages.length === 0 ? "Offline" : "Online");
         grouped[g].push(c);
       });
+      groupsOrder.forEach(gKey => {
+        if (state.sortMode === "alpha") {
+          grouped[gKey].sort((a, b) => a.displayNameClean.localeCompare(b.displayNameClean));
+        } else {
+          grouped[gKey].sort((a, b) => b.messages.length - a.messages.length || a.displayNameClean.localeCompare(b.displayNameClean));
+        }
+      });
 
       let html = "";
       groupsOrder.forEach(gKey => {
@@ -4519,11 +4944,11 @@
             const active = c.id === state.selectedContactId ? "active" : "";
             const primaryEmail = c.emails[0] || "";
             const nameHtml = formatMsnText(c.displayNameRaw, state.enablePlusFormatting);
-            const musicHtml = c.music ? `<span> - 🎧</span><span class="contact-music-inline">${escapeHtml(c.music)}</span>` : "";
+            const musicHtml = c.music ? `<span> - 🎧 </span>${renderMusicLinkHtml(c.music)}` : "";
             const starHtml = `<span class="contact-star">${c.hasStar ? "*" : ""}</span>`;
             const groupPill = c.isGroupChat ? `<span class="group-chat-pill">${escapeHtml(t("groupChatTag"))}</span>` : "";
             html += `
-              <div class="contact-row ${active}" onclick="selectContact('${c.id}')" ondblclick="openChatPopup('${c.id}')" title="${escapeHtml(tx('dblClickHint'))}">
+              <div class="contact-row ${active}" data-contact-id="${escapeHtml(c.id)}" onclick="selectContact('${c.id}')" ondblclick="openChatPopup('${c.id}')" title="${escapeHtml(tx('dblClickHint'))}">
                 ${starHtml}
                 <div class="contact-pawn">${createPawnSvg(c.status)}</div>
                 <div class="contact-info">
@@ -4586,10 +5011,23 @@
         emailsBox.innerHTML = `<span class="peer-email-chip" style="color:#5b6d7e;">📁 ${escapeHtml(contact.displayNameClean)}</span>`;
       }
 
+      const peerMusicEl = document.getElementById("peerMusicContainer");
+      if (peerMusicEl) {
+        if (contact.music) {
+          peerMusicEl.innerHTML = `<span>🎧</span> ${renderMusicLinkHtml(contact.music)}`;
+          peerMusicEl.classList.add("visible");
+        } else {
+          peerMusicEl.innerHTML = "";
+          peerMusicEl.classList.remove("visible");
+        }
+      }
+
       document.getElementById("peerSessionMeta").innerHTML = `
         <div><b>${contact.messages.length}</b> ${escapeHtml(t("messagesWord"))}</div>
         <div>${contact.isPlus ? "🎨 Messenger Plus! Live" : "XML"}</div>
       `;
+
+      updateChatFooterStatus(contact);
 
       // PEER on top, ME on bottom (Classic Empty WLM Silhouette)
       document.getElementById("peerDpAvatar").innerHTML = renderAvatarMarkup(getAvatarIdForContact(contact));
@@ -4753,8 +5191,14 @@
     document.getElementById("btnDownloadHtml").addEventListener("click", () => {
       const clone = document.documentElement.cloneNode(true);
       clone.querySelectorAll(".modal-backdrop").forEach(el => el.classList.remove("open"));
-      const emoPop = clone.querySelector("#emoPickerPopup");
-      if (emoPop) emoPop.classList.remove("open");
+      ["#emoPickerPopup", "#themeColorPopup", "#musicPickerPopup", "#fontPickerPopup"].forEach(sel => {
+        const p = clone.querySelector(sel);
+        if (p) p.classList.remove("open");
+      });
+      const hcEl = clone.querySelector("#contactHoverCard");
+      if (hcEl) { hcEl.classList.remove("visible"); hcEl.innerHTML = ""; }
+      const bodyClone = clone.querySelector("body");
+      if (bodyClone) bodyClone.removeAttribute("data-wlm-theme");
       const toastEl = clone.querySelector("#wlmToast");
       if (toastEl) toastEl.classList.remove("visible");
       const dropEl = clone.querySelector("#dropOverlay");
@@ -4924,7 +5368,7 @@
         senderClean: getResolvedMyName(),
         dateTime: getNowPtDateTime(),
         sessionId: getTodayPtDate(),
-        style: "color:#003399;",
+        style: `color:${state.composeColor || "#003399"};font-family:${state.composeFont || "Tahoma"};`,
         text: val,
         isNudge: false
       });
@@ -5324,7 +5768,16 @@
         aiDnaHeader: "Extracted Persona DNA for {name}",
         aiDnaMsgs: "{n} real messages analyzed",
         aiDnaNoMsgs: "No messages from this contact yet — will use nostalgic 2007/2008 MSN persona.",
-        dblClickHint: "💡 Double-click a contact to open chat window"
+        dblClickHint: "💡 Double-click a contact to open chat window",
+        openYoutubeHint: "Open official YouTube music video: {song}",
+        lastMsgFooter: "Last message received on {dt}.",
+        noMsgsFooter: "Start a conversation or drop MSN logs (.xml / .ple).",
+        openChatBtn: "💬 Open Chat",
+        sortMessages: "Sorted by most messages (click for A–Z)",
+        sortAlpha: "Sorted A–Z (click for most messages)",
+        themeTitle: "🖌️ WLM 8.5 Colorize",
+        musicTitle: "🎧 What I'm Listening To",
+        fontTitle: "🔤 Font & Color"
       },
       "pt-PT": {
         vAll: "Todos os Contactos", vGroups: "Conversas de Grupo (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contactos Online (>0 msgs)",
@@ -5343,7 +5796,16 @@
         aiDnaHeader: "ADN da Persona extraído para {name}",
         aiDnaMsgs: "{n} mensagens reais analisadas",
         aiDnaNoMsgs: "Ainda sem mensagens deste contacto — vai usar estilo nostálgico MSN 2007/2008.",
-        dblClickHint: "💡 Duplo clique num contacto para abrir a janela de conversa"
+        dblClickHint: "💡 Duplo clique num contacto para abrir a janela de conversa",
+        openYoutubeHint: "Abrir vídeo oficial no YouTube: {song}",
+        lastMsgFooter: "Última mensagem recebida em {dt}.",
+        noMsgsFooter: "Inicia uma conversa ou arrasta logs do MSN (.xml / .ple).",
+        openChatBtn: "💬 Abrir Conversa",
+        sortMessages: "Ordenado por nº de mensagens (clica para A–Z)",
+        sortAlpha: "Ordenado de A–Z (clica para nº de mensagens)",
+        themeTitle: "🖌️ Cores do WLM 8.5",
+        musicTitle: "🎧 O que estou a ouvir",
+        fontTitle: "🔤 Tipo de Letra e Cor"
       },
       "pt-BR": {
         vAll: "Todos os Contatos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contatos Online (>0 msgs)",
@@ -5362,7 +5824,16 @@
         aiDnaHeader: "DNA da Persona extraído para {name}",
         aiDnaMsgs: "{n} mensagens reais analisadas",
         aiDnaNoMsgs: "Sem mensagens deste contato ainda — usará estilo nostálgico MSN 2007/2008.",
-        dblClickHint: "💡 Clique duas vezes em um contato para abrir a janela de conversa"
+        dblClickHint: "💡 Clique duas vezes em um contato para abrir a janela de conversa",
+        openYoutubeHint: "Abrir vídeo oficial no YouTube: {song}",
+        lastMsgFooter: "Última mensagem recebida em {dt}.",
+        noMsgsFooter: "Inicie uma conversa ou arraste logs do MSN (.xml / .ple).",
+        openChatBtn: "💬 Abrir Conversa",
+        sortMessages: "Ordenado por nº de mensagens (clique para A–Z)",
+        sortAlpha: "Ordenado de A–Z (clique para nº de mensagens)",
+        themeTitle: "🖌️ Cores do WLM 8.5",
+        musicTitle: "🎧 O que estou ouvindo",
+        fontTitle: "🔤 Fonte e Cor"
       },
       es: {
         vAll: "Todos los contactos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Conectados (>0 msgs)",
@@ -5445,6 +5916,13 @@
       setTxt("btnSaveAiModal", "aiSave");
       const hintEl = document.getElementById("contactDblClickHint");
       if (hintEl) hintEl.textContent = tx("dblClickHint");
+      setTxt("themePopupTitle", "themeTitle");
+      setTxt("musicPopupTitle", "musicTitle");
+      setTxt("fontPopupTitle", "fontTitle");
+      const sortBtn = document.getElementById("btnSortContacts");
+      if (sortBtn) sortBtn.title = state.sortMode === "alpha" ? tx("sortAlpha") : tx("sortMessages");
+      const activeC = state.contacts.find(c => c.id === state.selectedContactId);
+      if (activeC && typeof updateChatFooterStatus === "function") updateChatFooterStatus(activeC);
       updateAiToggleVisual();
     }
 
@@ -5460,8 +5938,11 @@
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
       document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
-      const emoPop = document.getElementById("emoPickerPopup");
-      if (emoPop) emoPop.classList.remove("open");
+      ["emoPickerPopup", "themeColorPopup", "musicPickerPopup", "fontPickerPopup"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      });
+      if (typeof hideContactHoverCard === "function") hideContactHoverCard();
     });
 
     // ---- AI PERSONAS STATE (LOCAL-ONLY STORAGE, NEVER EXPORTED) ----
@@ -5689,6 +6170,10 @@
       const strip = document.getElementById("chatInfoStrip");
       if (strip) {
         strip.innerHTML = `<span><span class="ai-typing-dot">✍️</span> ${escapeHtml(tx("aiTyping", { name: contact.displayNameClean }))}</span>`;
+      }
+      const footerSt = document.getElementById("chatFooterStatus");
+      if (footerSt && state.selectedContactId === contact.id) {
+        footerSt.innerHTML = `<span><span class="ai-typing-dot">✍️</span> ${escapeHtml(tx("aiTyping", { name: contact.displayNameClean }))}</span>`;
       }
 
       try {
@@ -6050,10 +6535,423 @@
       focusDesktopWindow(document.getElementById("contactsWindow"));
     });
 
+    /* =========================================================================
+       10. PERMANENT YOUTUBE MUSIC LINKS, 8-WAY POPUP RESIZE, WLM 8.5 COLORIZE,
+           CONTACT HOVER CARD, CHAT STATUS FOOTER & FONT/COLOR PICKER
+       ========================================================================= */
+    // PERMANENT FEATURE (NEVER REMOVE): Verified Official YouTube Music Videos for 2005-2008 MSN Classics
+    const OFFICIAL_YOUTUBE_VIDEOS = {
+      "evanescence - bring me to life": "https://www.youtube.com/watch?v=3YxaaGgTQYM",
+      "linkin park - in the end": "https://www.youtube.com/watch?v=eVTXPUF4Oz4",
+      "my chemical romance - welcome to the black parade": "https://www.youtube.com/watch?v=RRKJiM9Njr8",
+      "avril lavigne - complicated": "https://www.youtube.com/watch?v=5NPBIwQyPWE",
+      "blink-182 - i miss you": "https://www.youtube.com/watch?v=wNHGT-neTes"
+    };
+
+    const NOSTALGIC_MSN_TRACKS = [
+      "Evanescence - Bring Me To Life",
+      "Linkin Park - In The End",
+      "My Chemical Romance - Welcome To The Black Parade",
+      "Avril Lavigne - Complicated",
+      "blink-182 - I Miss You",
+      "Linkin Park - Numb",
+      "Green Day - Boulevard of Broken Dreams",
+      "System Of A Down - Chop Suey!",
+      "Rihanna - Umbrella"
+    ];
+
+    function getYouTubeUrlForSong(songTitle) {
+      const clean = String(songTitle || "").trim();
+      if (!clean) return "https://www.youtube.com";
+      const norm = clean.toLowerCase().replace(/\s+/g, " ");
+      if (OFFICIAL_YOUTUBE_VIDEOS[norm]) return OFFICIAL_YOUTUBE_VIDEOS[norm];
+      for (const [k, url] of Object.entries(OFFICIAL_YOUTUBE_VIDEOS)) {
+        if (norm.includes(k) || k.includes(norm)) return url;
+      }
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(clean + " official music video")}`;
+    }
+
+    function renderMusicLinkHtml(songTitle, extraClass = "") {
+      const clean = String(songTitle || "").trim();
+      if (!clean) return "";
+      const url = getYouTubeUrlForSong(clean);
+      const tip = tx("openYoutubeHint", { song: clean });
+      return `<a class="contact-music-link ${extraClass}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(tip)}" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">${escapeHtml(clean)}</a>`;
+    }
+
+    function updateChatFooterStatus(contact) {
+      const footer = document.getElementById("chatFooterStatus");
+      if (!footer) return;
+      if (!contact || !contact.messages || !contact.messages.length) {
+        footer.textContent = tx("noMsgsFooter");
+        return;
+      }
+      const last = contact.messages[contact.messages.length - 1];
+      const dt = formatDateTimePt(last.dateTime) || last.dateTime || "";
+      footer.textContent = dt ? tx("lastMsgFooter", { dt }) : tx("noMsgsFooter");
+    }
+
+    // ---- 8-DIRECTION SMOOTH FLOATING POP-UP RESIZE ----
+    function makeWindowResizable(winEl) {
+      if (!winEl) return;
+      const MIN_W = 440;
+      const MIN_H = 380;
+      let activeDir = null;
+      let startX = 0, startY = 0;
+      let origLeft = 0, origTop = 0, origW = 0, origH = 0;
+
+      winEl.querySelectorAll(".win-resizer").forEach(handle => {
+        handle.addEventListener("mousedown", e => {
+          if (winEl.classList.contains("maximized")) return;
+          const desk = document.querySelector(".desktop-area");
+          if (!desk || desk.getBoundingClientRect().width <= 860) return;
+
+          activeDir = handle.getAttribute("data-resize");
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = winEl.offsetLeft;
+          origTop = winEl.offsetTop;
+          origW = winEl.offsetWidth;
+          origH = winEl.offsetHeight;
+          winEl.classList.add("resizing");
+          focusDesktopWindow(winEl);
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!activeDir) return;
+        const desk = document.querySelector(".desktop-area");
+        if (!desk) return;
+        const deskRect = desk.getBoundingClientRect();
+        const maxRight = deskRect.width - 6;
+        const maxBottom = deskRect.height - 38;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        let newLeft = origLeft;
+        let newTop = origTop;
+        let newW = origW;
+        let newH = origH;
+
+        if (activeDir.includes("e")) {
+          newW = Math.max(MIN_W, Math.min(maxRight - origLeft, origW + dx));
+        }
+        if (activeDir.includes("s")) {
+          newH = Math.max(MIN_H, Math.min(maxBottom - origTop, origH + dy));
+        }
+        if (activeDir.includes("w")) {
+          const proposedW = origW - dx;
+          const clampedW = Math.max(MIN_W, Math.min(origLeft + origW - 6, proposedW));
+          newLeft = origLeft + (origW - clampedW);
+          newW = clampedW;
+        }
+        if (activeDir.includes("n")) {
+          const proposedH = origH - dy;
+          const clampedH = Math.max(MIN_H, Math.min(origTop + origH - 6, proposedH));
+          newTop = origTop + (origH - clampedH);
+          newH = clampedH;
+        }
+
+        winEl.style.left = Math.round(newLeft) + "px";
+        winEl.style.top = Math.round(newTop) + "px";
+        winEl.style.width = Math.round(newW) + "px";
+        winEl.style.height = Math.round(newH) + "px";
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!activeDir) return;
+        activeDir = null;
+        winEl.classList.remove("resizing");
+      });
+    }
+    makeWindowResizable(document.getElementById("chatWindow"));
+
+    function clampChatPopupToViewport() {
+      const cw = document.getElementById("chatWindow");
+      const desk = document.querySelector(".desktop-area");
+      if (!cw || !desk || !cw.classList.contains("popup-open") || cw.classList.contains("maximized")) return;
+      const deskRect = desk.getBoundingClientRect();
+      if (deskRect.width <= 860) return;
+      const maxW = Math.max(440, deskRect.width - 20);
+      const maxH = Math.max(380, deskRect.height - 46);
+      const curW = Math.min(cw.offsetWidth || 720, maxW);
+      const curH = Math.min(cw.offsetHeight || 540, maxH);
+      const curL = Math.max(6, Math.min(deskRect.width - curW - 6, cw.offsetLeft));
+      const curT = Math.max(6, Math.min(deskRect.height - curH - 38, cw.offsetTop));
+      cw.style.width = Math.round(curW) + "px";
+      cw.style.height = Math.round(curH) + "px";
+      cw.style.left = Math.round(curL) + "px";
+      cw.style.top = Math.round(curT) + "px";
+    }
+    window.addEventListener("resize", clampChatPopupToViewport);
+
+    // ---- WLM 8.5 COLORIZE / THEME SWITCHER ----
+    const WLM_THEME_KEY = "msn_tgc_wlm_theme_v1";
+    function applyWlmTheme(themeId) {
+      const valid = ["blue", "green", "pink", "purple", "graphite", "amber"];
+      const tId = valid.includes(themeId) ? themeId : "blue";
+      if (tId === "blue") {
+        document.body.removeAttribute("data-wlm-theme");
+      } else {
+        document.body.setAttribute("data-wlm-theme", tId);
+      }
+      document.querySelectorAll("#themeSwatchGrid .theme-swatch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme-choice") === tId);
+      });
+      try { localStorage.setItem(WLM_THEME_KEY, tId); } catch (_) {}
+    }
+    try {
+      const savedTheme = localStorage.getItem(WLM_THEME_KEY);
+      if (savedTheme) applyWlmTheme(savedTheme);
+    } catch (_) {}
+
+    (function initHeaderPopoversAndShortcuts() {
+      const themeBtn = document.getElementById("btnThemeColorize");
+      const themePop = document.getElementById("themeColorPopup");
+      const musicBtn = document.getElementById("btnMyMusicToggle");
+      const musicPop = document.getElementById("musicPickerPopup");
+      const musicList = document.getElementById("musicPresetList");
+      const customMusicInp = document.getElementById("customMusicInput");
+      const MY_MUSIC_KEY = "msn_tgc_my_music_v1";
+
+      function setMyMusic(song) {
+        const clean = String(song || "").trim();
+        state.myMusic = clean;
+        const row = document.getElementById("myMusicRow");
+        const slot = document.getElementById("myMusicLinkSlot");
+        if (row && slot) {
+          if (clean) {
+            slot.innerHTML = renderMusicLinkHtml(clean);
+            row.classList.add("active");
+          } else {
+            slot.innerHTML = "";
+            row.classList.remove("active");
+          }
+        }
+        try {
+          if (clean) localStorage.setItem(MY_MUSIC_KEY, clean);
+          else localStorage.removeItem(MY_MUSIC_KEY);
+        } catch (_) {}
+      }
+
+      if (musicList) {
+        musicList.innerHTML = NOSTALGIC_MSN_TRACKS.map(track =>
+          `<button type="button" class="music-preset-btn" data-track="${escapeHtml(track)}">🎵 ${escapeHtml(track)}</button>`
+        ).join("");
+        musicList.addEventListener("click", e => {
+          const btn = e.target.closest("[data-track]");
+          if (!btn) return;
+          setMyMusic(btn.getAttribute("data-track"));
+          musicPop.classList.remove("open");
+        });
+      }
+
+      try {
+        const savedSong = localStorage.getItem(MY_MUSIC_KEY);
+        if (savedSong) setMyMusic(savedSong);
+      } catch (_) {}
+
+      document.getElementById("btnApplyCustomMusic")?.addEventListener("click", () => {
+        setMyMusic(customMusicInp.value);
+        customMusicInp.value = "";
+        musicPop.classList.remove("open");
+      });
+      customMusicInp?.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          setMyMusic(customMusicInp.value);
+          customMusicInp.value = "";
+          musicPop.classList.remove("open");
+        }
+      });
+      document.getElementById("btnClearMyMusic")?.addEventListener("click", e => {
+        e.stopPropagation();
+        setMyMusic("");
+      });
+
+      function positionHeaderPopover(triggerEl, popEl) {
+        if (!triggerEl || !popEl) return;
+        const r = triggerEl.getBoundingClientRect();
+        const left = Math.max(10, Math.min(window.innerWidth - 280, r.left - 8));
+        const top = Math.min(window.innerHeight - 160, r.bottom + 6);
+        popEl.style.left = Math.round(left) + "px";
+        popEl.style.top = Math.round(top) + "px";
+      }
+
+      themeBtn?.addEventListener("click", e => {
+        e.stopPropagation();
+        musicPop?.classList.remove("open");
+        positionHeaderPopover(themeBtn, themePop);
+        themePop?.classList.toggle("open");
+      });
+      musicBtn?.addEventListener("click", e => {
+        e.stopPropagation();
+        themePop?.classList.remove("open");
+        positionHeaderPopover(musicBtn, musicPop);
+        musicPop?.classList.toggle("open");
+      });
+      document.getElementById("closeThemePopup")?.addEventListener("click", () => themePop?.classList.remove("open"));
+      document.getElementById("closeMusicPopup")?.addEventListener("click", () => musicPop?.classList.remove("open"));
+      document.getElementById("themeSwatchGrid")?.addEventListener("click", e => {
+        const b = e.target.closest("[data-theme-choice]");
+        if (!b) return;
+        applyWlmTheme(b.getAttribute("data-theme-choice"));
+      });
+
+      document.getElementById("btnShortcutFolder")?.addEventListener("click", () => {
+        document.getElementById("btnOpenFolderHybrid")?.click();
+      });
+      document.getElementById("btnQuickAddFiles")?.addEventListener("click", () => {
+        document.getElementById("filesInput")?.click();
+      });
+      document.getElementById("btnSortContacts")?.addEventListener("click", e => {
+        state.sortMode = state.sortMode === "messages" ? "alpha" : "messages";
+        e.currentTarget.classList.toggle("sort-active", state.sortMode === "alpha");
+        e.currentTarget.title = state.sortMode === "alpha" ? tx("sortAlpha") : tx("sortMessages");
+        renderContactList();
+      });
+      document.getElementById("btnShortcutMail")?.addEventListener("click", () => {
+        const strip = document.getElementById("chatInfoStrip");
+        if (strip) strip.innerHTML = `<span>✉️ Windows Live Hotmail — 16 unread (2007 nostalgia mode)</span>`;
+      });
+
+      document.addEventListener("click", e => {
+        if (themePop && !themePop.contains(e.target) && !themeBtn?.contains(e.target)) {
+          themePop.classList.remove("open");
+        }
+        if (musicPop && !musicPop.contains(e.target) && !musicBtn?.contains(e.target)) {
+          musicPop.classList.remove("open");
+        }
+      });
+
+      // Prevent Enter in #myPsmBox from inserting newlines or opening chat
+      document.getElementById("myPsmBox")?.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.blur();
+        }
+      });
+    })();
+
+    // ---- COMPOSE FONT & COLOR PICKER ----
+    (function initComposeFontPicker() {
+      const btn = document.getElementById("btnComposeFont");
+      const pop = document.getElementById("fontPickerPopup");
+      const closeBtn = document.getElementById("closeFontPicker");
+      const fontSel = document.getElementById("composeFontSelect");
+      const colorRow = document.getElementById("composeColorRow");
+      const ta = document.getElementById("simMessageInput");
+      if (!btn || !pop || !fontSel || !colorRow || !ta) return;
+
+      function applyComposePreview() {
+        ta.style.fontFamily = state.composeFont || "Tahoma";
+        ta.style.color = state.composeColor || "#003399";
+      }
+      applyComposePreview();
+
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        document.getElementById("emoPickerPopup")?.classList.remove("open");
+        pop.classList.toggle("open");
+      });
+      closeBtn?.addEventListener("click", () => pop.classList.remove("open"));
+      fontSel.addEventListener("change", () => {
+        state.composeFont = fontSel.value;
+        applyComposePreview();
+      });
+      colorRow.addEventListener("click", e => {
+        const dot = e.target.closest("[data-color]");
+        if (!dot) return;
+        state.composeColor = dot.getAttribute("data-color");
+        colorRow.querySelectorAll(".font-color-dot").forEach(d => d.classList.toggle("active", d === dot));
+        applyComposePreview();
+      });
+      document.addEventListener("click", e => {
+        if (!pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove("open");
+      });
+    })();
+
+    // ---- AUTHENTIC WLM 8.5 CONTACT HOVER CARD ----
+    let hoverCardShowTimer = null;
+    let hoverCardHideTimer = null;
+    function hideContactHoverCard() {
+      clearTimeout(hoverCardShowTimer);
+      clearTimeout(hoverCardHideTimer);
+      const card = document.getElementById("contactHoverCard");
+      if (card) card.classList.remove("visible");
+    }
+
+    (function initContactHoverCard() {
+      const scroll = document.getElementById("contactsScroll");
+      const card = document.getElementById("contactHoverCard");
+      if (!scroll || !card) return;
+
+      function showCardForRow(row) {
+        const cid = row.getAttribute("data-contact-id");
+        const contact = state.contacts.find(c => c.id === cid);
+        if (!contact) return;
+        const rect = row.getBoundingClientRect();
+        const email = contact.emails[0] || "";
+        const musicHtml = contact.music ? `<div class="hovercard-music">🎧 ${renderMusicLinkHtml(contact.music)}</div>` : "";
+        card.innerHTML = `
+          <div class="hovercard-dp">${renderAvatarMarkup(getAvatarIdForContact(contact))}</div>
+          <div class="hovercard-body">
+            <div class="hovercard-name">${formatMsnText(contact.displayNameRaw, state.enablePlusFormatting)}</div>
+            ${email ? `<div class="hovercard-email">📧 ${escapeHtml(email)}</div>` : ""}
+            ${musicHtml}
+            <div class="hovercard-actions">
+              <span style="font-size:10px;color:#4f6d8c;"><b>${contact.messages.length}</b> ${escapeHtml(t("messagesWord"))}</span>
+              <button type="button" class="hovercard-chat-btn" data-hover-chat="${escapeHtml(contact.id)}">${escapeHtml(tx("openChatBtn"))}</button>
+            </div>
+          </div>
+        `;
+        const cardW = 296;
+        const left = Math.min(window.innerWidth - cardW - 14, Math.max(12, rect.left + 28));
+        let top = rect.bottom + 4;
+        if (top + 118 > window.innerHeight - 40) top = Math.max(46, rect.top - 114);
+        card.style.left = Math.round(left) + "px";
+        card.style.top = Math.round(top) + "px";
+        card.classList.add("visible");
+      }
+
+      scroll.addEventListener("mouseover", e => {
+        const row = e.target.closest(".contact-row[data-contact-id]");
+        if (!row) return;
+        clearTimeout(hoverCardHideTimer);
+        clearTimeout(hoverCardShowTimer);
+        hoverCardShowTimer = setTimeout(() => showCardForRow(row), 360);
+      });
+      scroll.addEventListener("mouseout", e => {
+        const row = e.target.closest(".contact-row[data-contact-id]");
+        if (!row) return;
+        clearTimeout(hoverCardShowTimer);
+        hoverCardHideTimer = setTimeout(() => card.classList.remove("visible"), 220);
+      });
+      scroll.addEventListener("scroll", hideContactHoverCard);
+      scroll.addEventListener("dblclick", hideContactHoverCard);
+
+      card.addEventListener("mouseenter", () => clearTimeout(hoverCardHideTimer));
+      card.addEventListener("mouseleave", () => {
+        hoverCardHideTimer = setTimeout(() => card.classList.remove("visible"), 160);
+      });
+      card.addEventListener("click", e => {
+        const btn = e.target.closest("[data-hover-chat]");
+        if (btn) {
+          const cid = btn.getAttribute("data-hover-chat");
+          hideContactHoverCard();
+          openChatPopup(cid);
+        }
+      });
+    })();
+
     document.addEventListener("keydown", e => {
       if (e.key !== "Enter") return;
-      const tag = (document.activeElement?.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button") return;
+      const activeEl = document.activeElement;
+      const tag = (activeEl?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || tag === "a" || activeEl?.isContentEditable) return;
       if (document.querySelector(".modal-backdrop.open")) return;
       if (!document.getElementById("wlmLoginScreen").classList.contains("hidden")) return;
       if (state.selectedContactId) openChatPopup(state.selectedContactId);
