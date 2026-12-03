@@ -3099,21 +3099,21 @@
           <div><b data-i18n="soundOnlineLabel">Contact Online</b></div>
           <div style="display:flex;gap:4px;">
             <button type="button" class="sim-btn" onclick="soundEngine.playOnline()" data-i18n="testBtn">▶ Test</button>
-            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('online', this.files[0])"></label>
+            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('online', this.files[0]); this.value='';"></label>
           </div>
         </div>
         <div class="sound-row">
           <div><b data-i18n="soundNudgeLabel">Nudge Alert</b></div>
           <div style="display:flex;gap:4px;">
             <button type="button" class="sim-btn" onclick="soundEngine.playNudge()" data-i18n="testBtn">▶ Test</button>
-            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('nudge', this.files[0])"></label>
+            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('nudge', this.files[0]); this.value='';"></label>
           </div>
         </div>
         <div class="sound-row">
           <div><b data-i18n="soundMsgLabel">New Message (incoming only)</b></div>
           <div style="display:flex;gap:4px;">
             <button type="button" class="sim-btn" onclick="soundEngine.playMessage()" data-i18n="testBtn">▶ Test</button>
-            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('message', this.files[0])"></label>
+            <label class="sim-btn" style="cursor:pointer;"><span data-i18n="fileBtn">📂 File</span><input type="file" accept="audio/*" hidden="" onchange="soundEngine.loadCustom('message', this.files[0]); this.value='';"></label>
           </div>
         </div>
       </div>
