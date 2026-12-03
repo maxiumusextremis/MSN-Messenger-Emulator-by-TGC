@@ -610,6 +610,94 @@
       background: #dff0ff;
     }
 
+    .msg-search-clear-btn {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #9ab9d6;
+      border-radius: 3px;
+      background: #eef6fd;
+      color: #3d6287;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .msg-search-clear-btn.visible { display: inline-flex; }
+    .msg-search-clear-btn:hover { background: #dcebfa; color: #163b63; }
+
+    .ai-toggle-btn.active {
+      background: linear-gradient(180deg, #e2fad6 0%, #bcefa4 50%, #98df78 100%) !important;
+      border-color: #3f9121 !important;
+      color: #164708 !important;
+      font-weight: 700;
+    }
+
+    .ai-field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+
+    .ai-field-row label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #214a73;
+    }
+
+    .ai-inline-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ai-dna-box {
+      background: #ffffff;
+      border: 1px solid #b8d2ea;
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #2a4c6e;
+      line-height: 1.45;
+      margin-bottom: 9px;
+    }
+
+    .ai-dna-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .ai-dna-chip {
+      background: #eaf3fc;
+      border: 1px solid #bcd4eb;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 10.5px;
+      color: #1b4b7a;
+    }
+
+    .ai-status-msg {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin-top: 6px;
+      display: none;
+    }
+    .ai-status-msg.ok { display: block; background: #e6f7df; border: 1px solid #86cc6a; color: #1d5c0b; }
+    .ai-status-msg.err { display: block; background: #fdeaea; border: 1px solid #e09898; color: #8c1a1a; }
+
+    .ai-typing-dot {
+      display: inline-block;
+      animation: aiPulse 1.1s infinite ease-in-out;
+    }
+    @keyframes aiPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
     .wlm8-photo-inner {
       width: 100%;
       height: 100%;
@@ -1749,6 +1837,7 @@
       </select>
       <button type="button" class="sim-btn" id="btnReplayLogin" data-i18n="replayLoginBtn">🔄 Sign In</button>
       <button type="button" class="sim-btn" id="btnSimOnline" data-i18n="simOnlineBtn">🔔 Simulate Online</button>
+      <button type="button" class="sim-btn" id="btnAiSettings">🤖 AI Personas</button>
       <button type="button" class="sim-btn" id="btnSoundSettings" data-i18n="soundsBtn">🔊 Sounds (.mp3/.wav)</button>
       <button type="button" class="sim-btn primary" id="btnDownloadHtml" data-i18n="downloadHtmlBtn">💾 Download .html</button>
     </div>
@@ -1893,10 +1982,12 @@
           <button type="button" class="chat-tool-btn" id="btnSimReceiveMsg" data-i18n="receiveMsgBtn">📥 Receive Msg</button>
           <button type="button" class="chat-tool-btn" id="btnCopyChatEmail" data-i18n="copyEmailBtn">📧 Copy E-mail</button>
           <button type="button" class="chat-tool-btn" id="btnTogglePlusRaw">🎨 Plus! On</button>
+          <button type="button" class="chat-tool-btn ai-toggle-btn" id="btnToggleAiMode">🤖 AI: OFF</button>
         </div>
         <div style="display:flex;align-items:center;gap:5px;">
           <span id="msgSearchCount" class="search-match-pill"></span>
           <input type="text" class="wlm8-search-input" id="msgSearchInput" style="width:155px;height:20px;" placeholder="Search in conversation...">
+          <button type="button" id="btnClearMsgSearch" class="msg-search-clear-btn" title="Clear search">✕</button>
         </div>
       </div>
 
@@ -2113,6 +2204,109 @@
             <input type="file" id="customAvatarInput" accept="image/*" hidden="">
           </label>
           <button type="button" class="sim-btn primary" id="btnCloseAvatarDone">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI PERSONA MODAL (OLLAMA LOCAL / GEMINI / GROQ) -->
+  <div class="modal-backdrop" id="aiPersonaModal">
+    <div class="modal-box" style="max-width:490px;">
+      <div class="wlm-titlebar">
+        <div class="wlm-title-left" id="aiModalTitle">🤖 AI Personas (2007/2008 Style)</div>
+        <div class="wlm-win-controls">
+          <div class="wlm-win-ctrl close" id="closeAiModal">✕</div>
+        </div>
+      </div>
+      <div class="modal-content" style="max-height:78vh;overflow-y:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#e6f2fc;border:1px solid #b5d1eb;border-radius:5px;padding:8px 10px;margin-bottom:10px;">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;color:#143d66;font-size:12px;">
+            <input type="checkbox" id="aiEnabledCheckbox">
+            <span id="aiEnableLabel">Enable AI Auto-Reply for contacts</span>
+          </label>
+          <span style="font-size:10.5px;color:#476a8c;" id="aiAudioHint">🔊 Plays official new-msg sound</span>
+        </div>
+
+        <div class="ai-field-row">
+          <label for="aiProviderSelect" id="aiProviderLabel">AI Provider:</label>
+          <select id="aiProviderSelect" class="login-select">
+            <option value="ollama">Ollama (Local — Mac / Private)</option>
+            <option value="gemini">Google Gemini (API Key)</option>
+            <option value="groq">Groq (API Key — Fast Llama)</option>
+          </select>
+        </div>
+
+        <!-- Ollama Config -->
+        <div id="aiConfigOllama">
+          <div class="ai-field-row">
+            <label for="aiOllamaUrl" id="aiOllamaUrlLabel">Ollama Server URL:</label>
+            <div class="ai-inline-row">
+              <input id="aiOllamaUrl" class="login-input" type="text" value="http://localhost:11434" autocomplete="off">
+              <button type="button" class="sim-btn" id="btnFetchOllamaModels">🔄 Models</button>
+            </div>
+          </div>
+          <div class="ai-field-row">
+            <label for="aiOllamaModel" id="aiOllamaModelLabel">Ollama Model:</label>
+            <input id="aiOllamaModel" class="login-input" type="text" list="ollamaModelList" value="llama3.2" autocomplete="off">
+            <datalist id="ollamaModelList">
+              <option value="llama3.2"></option>
+              <option value="llama3.1"></option>
+              <option value="mistral"></option>
+              <option value="gemma2"></option>
+              <option value="qwen2.5"></option>
+            </datalist>
+            <span style="font-size:10px;color:#55728f;" id="aiOllamaCorsHint">Tip (macOS Cloudflare/browser): run <code>OLLAMA_ORIGINS="*" ollama serve</code> if blocked by CORS.</span>
+          </div>
+        </div>
+
+        <!-- Gemini Config -->
+        <div id="aiConfigGemini" style="display:none;">
+          <div class="ai-field-row">
+            <label for="aiGeminiKey" id="aiGeminiKeyLabel">Gemini API Key (stored locally only):</label>
+            <input id="aiGeminiKey" class="login-input" type="password" placeholder="AIza..." autocomplete="off">
+          </div>
+          <div class="ai-field-row">
+            <label for="aiGeminiModel" id="aiGeminiModelLabel">Gemini Model:</label>
+            <select id="aiGeminiModel" class="login-select">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Groq Config -->
+        <div id="aiConfigGroq" style="display:none;">
+          <div class="ai-field-row">
+            <label for="aiGroqKey" id="aiGroqKeyLabel">Groq API Key (stored locally only):</label>
+            <input id="aiGroqKey" class="login-input" type="password" placeholder="gsk_..." autocomplete="off">
+          </div>
+          <div class="ai-field-row">
+            <label for="aiGroqModel" id="aiGroqModelLabel">Groq Model:</label>
+            <select id="aiGroqModel" class="login-select">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Recommended)</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra Fast)</option>
+              <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Contact Persona DNA -->
+        <div class="ai-dna-box" id="aiContactDnaBox"></div>
+
+        <div class="ai-field-row">
+          <label for="aiContactNotes" id="aiContactNotesLabel">Extra persona notes for this contact (optional):</label>
+          <input id="aiContactNotes" class="login-input" type="text" placeholder="e.g. High school friend, loves CS 1.6 & Linkin Park">
+        </div>
+
+        <div id="aiTestStatus" class="ai-status-msg"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #c9dcef;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="sim-btn" id="btnTestAiConn">⚡ Test</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="sim-btn" id="btnCancelAiModal">Cancel</button>
+            <button type="button" class="sim-btn primary" id="btnSaveAiModal">💾 Save</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2807,6 +3001,12 @@
       document.getElementById("simMessageInput").placeholder = t("composePlaceholder");
       document.getElementById("toastSignedInLabel").textContent = t("signedIn");
       document.getElementById("btnTogglePlusRaw").textContent = state.enablePlusFormatting ? t("plusOnBtn") : t("plusOffBtn");
+      if (typeof applyMyStatusVisual === "function" && typeof statusCycle !== "undefined") {
+        applyMyStatusVisual(statusCycle[statusIdx]?.key || "online");
+      }
+      if (typeof syncExtraUiTranslations === "function") {
+        syncExtraUiTranslations(state.lang);
+      }
 
       rebuildIdentitySelector();
       renderContactList();
@@ -4073,6 +4273,11 @@
         rebuildIdentitySelector();
         renderContactList();
         renderActiveChat();
+        const totalImportedMsgs = state.contacts.reduce((acc, c) => acc + c.messages.length, 0);
+        const strip = document.getElementById("chatInfoStrip");
+        if (strip) {
+          strip.innerHTML = `<span>✅ <b>${state.contacts.length}</b> ${escapeHtml(t("contactsWord"))} • <b>${totalImportedMsgs.toLocaleString()}</b> ${escapeHtml(t("messagesWord"))}</span>`;
+        }
         triggerOnlineToast(state.contacts[0]);
       }
     }
@@ -4247,6 +4452,7 @@
 
       const totalFiltered = filteredMsgs.length;
       const searchCountEl = document.getElementById("msgSearchCount");
+      const clearSearchBtn = document.getElementById("btnClearMsgSearch");
       if (searchCountEl) {
         if (msgQuery) {
           searchCountEl.textContent = `${totalFiltered}`;
@@ -4255,6 +4461,9 @@
           searchCountEl.textContent = "";
           searchCountEl.classList.remove("visible");
         }
+      }
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle("visible", Boolean(msgQuery));
       }
       const startIndex = Math.max(0, totalFiltered - state.renderedMsgLimit);
       const slice = filteredMsgs.slice(startIndex);
@@ -4421,6 +4630,14 @@
       if (scPill) { scPill.textContent = ""; scPill.classList.remove("visible"); }
       const cTitle = clone.querySelector("#chatWinTitle");
       if (cTitle) cTitle.textContent = "MSN Messenger Emulator by TGC";
+      ["aiGeminiKey", "aiGroqKey", "aiContactNotes"].forEach(id => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.setAttribute("value", "");
+      });
+      const dnaBox = clone.querySelector("#aiContactDnaBox");
+      if (dnaBox) dnaBox.innerHTML = "";
+      const aiSt = clone.querySelector("#aiTestStatus");
+      if (aiSt) { aiSt.textContent = ""; aiSt.className = "ai-status-msg"; }
 
       const fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
       const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
@@ -4553,6 +4770,11 @@
       applyContactStatusAndGroups(state.contacts);
       renderContactList();
       renderActiveChat();
+
+      // Trigger AI Persona reply if AI mode is enabled (plays incoming message sound ONLY when reply arrives!)
+      if (typeof aiPersonaState !== "undefined" && aiPersonaState.enabled) {
+        triggerAiPersonaReply(contact);
+      }
     }
 
     // Receiving a message plays the official incoming message MP3
@@ -4703,6 +4925,8 @@
     document.getElementById("closeUploadModeModal").addEventListener("click", () => {
       document.getElementById("uploadModeModal").classList.remove("open");
       state.pendingImportContacts = null;
+      const strip = document.getElementById("chatInfoStrip");
+      if (strip) strip.innerHTML = `<span>${escapeHtml(t("infoBanner"))}</span>`;
     });
 
     const LOGIN_UI_I18N = {
@@ -4914,6 +5138,554 @@
 
       if (e.dataTransfer?.files?.length) {
         processLoadedFiles(e.dataTransfer.files);
+      }
+    });
+
+    /* =========================================================================
+       8. EXTRA I18N SYNC, CLEAR SEARCH, ESCAPE KEY & AI PERSONAS ENGINE
+       ========================================================================= */
+    const EXTRA_UI_I18N = {
+      en: {
+        vAll: "All Contacts", vGroups: "Group Chats (3+)", vFav: "Top 10 Favorites", vOnline: "Online Contacts (>0 msgs)",
+        vOffline: "Offline Contacts (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Archive Summary",
+        emoTitle: "Classic Emoticons",
+        aiBtn: "🤖 AI Personas", aiOn: "🤖 AI: ON", aiOff: "🤖 AI: OFF",
+        aiTitle: "🤖 AI Personas (2007/2008 Style)", aiEnable: "Enable AI Auto-Reply for contacts",
+        aiAudio: "🔊 Plays official new-msg sound", aiProvider: "AI Provider:",
+        aiOllamaUrl: "Ollama Server URL:", aiOllamaModel: "Ollama Model:",
+        aiGeminiKey: "Gemini API Key (stored locally only):", aiGeminiModel: "Gemini Model:",
+        aiGroqKey: "Groq API Key (stored locally only):", aiGroqModel: "Groq Model:",
+        aiNotes: "Extra persona notes for this contact (optional):",
+        aiTest: "⚡ Test", aiCancel: "Cancel", aiSave: "💾 Save",
+        aiTyping: "{name} is writing a message...",
+        aiNoKey: "Configure your {provider} API Key in 🤖 AI Personas first.",
+        aiDnaHeader: "Extracted Persona DNA for {name}",
+        aiDnaMsgs: "{n} real messages analyzed",
+        aiDnaNoMsgs: "No messages from this contact yet — will use nostalgic 2007/2008 MSN persona."
+      },
+      "pt-PT": {
+        vAll: "Todos os Contactos", vGroups: "Conversas de Grupo (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contactos Online (>0 msgs)",
+        vOffline: "Contactos Offline (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Resumo do Arquivo",
+        emoTitle: "Emoticons Clássicos",
+        aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: LIGADA", aiOff: "🤖 IA: DESLIGADA",
+        aiTitle: "🤖 Personas IA (Estilo 2007/2008)", aiEnable: "Ativar resposta automática IA nos contactos",
+        aiAudio: "🔊 Toca som oficial de nova msg", aiProvider: "Fornecedor IA:",
+        aiOllamaUrl: "URL do Servidor Ollama:", aiOllamaModel: "Modelo Ollama:",
+        aiGeminiKey: "API Key Gemini (guardada só localmente):", aiGeminiModel: "Modelo Gemini:",
+        aiGroqKey: "API Key Groq (guardada só localmente):", aiGroqModel: "Modelo Groq:",
+        aiNotes: "Notas extra de personalidade para este contacto (opcional):",
+        aiTest: "⚡ Testar", aiCancel: "Cancelar", aiSave: "💾 Guardar",
+        aiTyping: "{name} está a escrever uma mensagem...",
+        aiNoKey: "Configura primeiro a tua API Key de {provider} em 🤖 Personas IA.",
+        aiDnaHeader: "ADN da Persona extraído para {name}",
+        aiDnaMsgs: "{n} mensagens reais analisadas",
+        aiDnaNoMsgs: "Ainda sem mensagens deste contacto — vai usar estilo nostálgico MSN 2007/2008."
+      },
+      "pt-BR": {
+        vAll: "Todos os Contatos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Contatos Online (>0 msgs)",
+        vOffline: "Contatos Offline (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Resumo do Arquivo",
+        emoTitle: "Emoticons Clássicos",
+        aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: LIGADA", aiOff: "🤖 IA: DESLIGADA",
+        aiTitle: "🤖 Personas IA (Estilo 2007/2008)", aiEnable: "Ativar resposta automática IA nos contatos",
+        aiAudio: "🔊 Toca som oficial de nova msg", aiProvider: "Provedor IA:",
+        aiOllamaUrl: "URL do Servidor Ollama:", aiOllamaModel: "Modelo Ollama:",
+        aiGeminiKey: "API Key Gemini (salva só localmente):", aiGeminiModel: "Modelo Gemini:",
+        aiGroqKey: "API Key Groq (salva só localmente):", aiGroqModel: "Modelo Groq:",
+        aiNotes: "Notas extras de personalidade para este contato (opcional):",
+        aiTest: "⚡ Testar", aiCancel: "Cancelar", aiSave: "💾 Salvar",
+        aiTyping: "{name} está escrevendo uma mensagem...",
+        aiNoKey: "Configure primeiro sua API Key de {provider} em 🤖 Personas IA.",
+        aiDnaHeader: "DNA da Persona extraído para {name}",
+        aiDnaMsgs: "{n} mensagens reais analisadas",
+        aiDnaNoMsgs: "Sem mensagens deste contato ainda — usará estilo nostálgico MSN 2007/2008."
+      },
+      es: {
+        vAll: "Todos los contactos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Conectados (>0 msgs)",
+        vOffline: "Desconectados (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Resumen",
+        emoTitle: "Emoticonos Clásicos", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
+        aiTitle: "🤖 Personas IA (Estilo 2007/2008)", aiEnable: "Activar respuesta automática IA",
+        aiTyping: "{name} está escribiendo un mensaje...", aiTest: "⚡ Probar", aiCancel: "Cancelar", aiSave: "💾 Guardar"
+      },
+      fr: {
+        vAll: "Tous les contacts", vGroups: "Groupes (3+)", vFav: "Favoris (Top 10)", vOnline: "En ligne (>0 msgs)",
+        vOffline: "Hors ligne (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Résumé",
+        emoTitle: "Émoticônes Classiques", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
+        aiTitle: "🤖 Personas IA (Style 2007/2008)", aiEnable: "Activer la réponse auto IA",
+        aiTyping: "{name} est en train d'écrire...", aiTest: "⚡ Tester", aiCancel: "Annuler", aiSave: "💾 Enregistrer"
+      },
+      de: {
+        vAll: "Alle Kontakte", vGroups: "Gruppen (3+)", vFav: "Favoriten (Top 10)", vOnline: "Online (>0 Nachr.)",
+        vOffline: "Offline (0 Nachr.)", vPlus: "Messenger Plus! Live", vStats: "Zusammenfassung",
+        emoTitle: "Klassische Emoticons", aiBtn: "🤖 KI-Personas", aiOn: "🤖 KI: AN", aiOff: "🤖 KI: AUS",
+        aiTitle: "🤖 KI-Personas (2007/2008 Stil)", aiEnable: "KI-Antworten aktivieren",
+        aiTyping: "{name} schreibt eine Nachricht...", aiTest: "⚡ Testen", aiCancel: "Abbrechen", aiSave: "💾 Speichern"
+      },
+      it: {
+        vAll: "Tutti i contatti", vGroups: "Gruppi (3+)", vFav: "Preferiti (Top 10)", vOnline: "In linea (>0 msg)",
+        vOffline: "Non in linea (0 msg)", vPlus: "Messenger Plus! Live", vStats: "Riepilogo",
+        emoTitle: "Emoticon Classiche", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
+        aiTitle: "🤖 Personas IA (Stile 2007/2008)", aiEnable: "Attiva risposte automatiche IA",
+        aiTyping: "{name} sta scrivendo un messaggio...", aiTest: "⚡ Testa", aiCancel: "Annulla", aiSave: "💾 Salva"
+      },
+      pl: {
+        vAll: "Wszystkie kontakty", vGroups: "Grupy (3+)", vFav: "Ulubione (Top 10)", vOnline: "Dostępni (>0 wiad.)",
+        vOffline: "Niedostępni (0 wiad.)", vPlus: "Messenger Plus! Live", vStats: "Podsumowanie",
+        emoTitle: "Klasyczne emotikony", aiBtn: "🤖 Persony AI", aiOn: "🤖 AI: WŁ.", aiOff: "🤖 AI: WYŁ.",
+        aiTitle: "🤖 Persony AI (Styl 2007/2008)", aiEnable: "Włącz automatyczne odpowiedzi AI",
+        aiTyping: "{name} pisze wiadomość...", aiTest: "⚡ Testuj", aiCancel: "Anuluj", aiSave: "💾 Zapisz"
+      },
+      nl: {
+        vAll: "Alle contacten", vGroups: "Groepen (3+)", vFav: "Favorieten (Top 10)", vOnline: "Online (>0 ber.)",
+        vOffline: "Offline (0 ber.)", vPlus: "Messenger Plus! Live", vStats: "Overzicht",
+        emoTitle: "Klassieke Emoticons", aiBtn: "🤖 AI Persona's", aiOn: "🤖 AI: AAN", aiOff: "🤖 AI: UIT",
+        aiTitle: "🤖 AI Persona's (2007/2008 Stijl)", aiEnable: "AI automatisch antwoorden inschakelen",
+        aiTyping: "{name} typt een bericht...", aiTest: "⚡ Testen", aiCancel: "Annuleren", aiSave: "💾 Opslaan"
+      }
+    };
+
+    function tx(key, vars = null) {
+      const pack = EXTRA_UI_I18N[state.lang] || EXTRA_UI_I18N.en;
+      let val = pack[key] !== undefined ? pack[key] : (EXTRA_UI_I18N.en[key] || key);
+      if (vars) {
+        Object.keys(vars).forEach(k => { val = val.replace(new RegExp(`\\{${k}\\}`, "g"), String(vars[k])); });
+      }
+      return val;
+    }
+
+    function syncExtraUiTranslations() {
+      const tabMap = { all: "vAll", groups: "vGroups", favorites: "vFav", online: "vOnline", offline: "vOffline", plus: "vPlus", stats: "vStats" };
+      document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(el => {
+        const k = tabMap[el.getAttribute("data-vtab")];
+        if (k) el.setAttribute("title", tx(k));
+      });
+      const emoTitle = document.getElementById("emoPickerTitle");
+      if (emoTitle) emoTitle.textContent = tx("emoTitle");
+
+      const btnAi = document.getElementById("btnAiSettings");
+      if (btnAi) btnAi.textContent = tx("aiBtn");
+      const setTxt = (id, key) => { const e = document.getElementById(id); if (e) e.textContent = tx(key); };
+      setTxt("aiModalTitle", "aiTitle");
+      setTxt("aiEnableLabel", "aiEnable");
+      setTxt("aiAudioHint", "aiAudio");
+      setTxt("aiProviderLabel", "aiProvider");
+      setTxt("aiOllamaUrlLabel", "aiOllamaUrl");
+      setTxt("aiOllamaModelLabel", "aiOllamaModel");
+      setTxt("aiGeminiKeyLabel", "aiGeminiKey");
+      setTxt("aiGeminiModelLabel", "aiGeminiModel");
+      setTxt("aiGroqKeyLabel", "aiGroqKey");
+      setTxt("aiGroqModelLabel", "aiGroqModel");
+      setTxt("aiContactNotesLabel", "aiNotes");
+      setTxt("btnTestAiConn", "aiTest");
+      setTxt("btnCancelAiModal", "aiCancel");
+      setTxt("btnSaveAiModal", "aiSave");
+      updateAiToggleVisual();
+    }
+
+    // Clear search button + Escape key to close any modal or Emoticon Picker
+    document.getElementById("btnClearMsgSearch").addEventListener("click", () => {
+      const inp = document.getElementById("msgSearchInput");
+      inp.value = "";
+      state.renderedMsgLimit = 300;
+      renderActiveChat(false);
+      inp.focus();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+      const emoPop = document.getElementById("emoPickerPopup");
+      if (emoPop) emoPop.classList.remove("open");
+    });
+
+    // ---- AI PERSONAS STATE (LOCAL-ONLY STORAGE, NEVER EXPORTED) ----
+    const aiPersonaState = {
+      enabled: false,
+      provider: "ollama", // ollama | gemini | groq
+      ollamaUrl: "http://localhost:11434",
+      ollamaModel: "llama3.2",
+      geminiKey: "",
+      geminiModel: "gemini-2.5-flash",
+      groqKey: "",
+      groqModel: "llama-3.3-70b-versatile",
+      contactNotes: {},
+      busyContactId: null
+    };
+
+    try {
+      const savedAi = JSON.parse(localStorage.getItem("msn_tgc_ai_v1") || "null");
+      if (savedAi && typeof savedAi === "object") {
+        Object.assign(aiPersonaState, savedAi, { busyContactId: null });
+      }
+    } catch (_) {}
+
+    function saveAiPersonaState() {
+      try {
+        const toSave = { ...aiPersonaState };
+        delete toSave.busyContactId;
+        localStorage.setItem("msn_tgc_ai_v1", JSON.stringify(toSave));
+      } catch (_) {}
+    }
+
+    function updateAiToggleVisual() {
+      const btn = document.getElementById("btnToggleAiMode");
+      if (!btn) return;
+      btn.classList.toggle("active", Boolean(aiPersonaState.enabled));
+      btn.textContent = aiPersonaState.enabled ? tx("aiOn") : tx("aiOff");
+    }
+
+    const AI_STOPWORDS = new Set([
+      "que","com","para","por","uma","uns","umas","dos","das","nos","nas","nao","não","sim","mas","como","mais","muito","aqui","isso","isto","este","esta","esse","essa","tudo","bem","vai","vou","estou","esta","está","era","foi","tem","tenho","ter","fazer","pode","the","and","for","you","are","that","this","with","have","from","not","but","just","like","what","your"
+    ]);
+
+    function extractContactPersonaDNA(contact) {
+      const myNameLow = getResolvedMyName().toLowerCase();
+      const myEmailLow = (state.detectedMyEmail || "").toLowerCase();
+
+      const peerMsgs = (contact?.messages || []).filter(m => {
+        if (!m || m.isNudge || !m.text || !m.text.trim()) return false;
+        const isMe = (m.senderClean || "").toLowerCase() === myNameLow ||
+          (myEmailLow && m.senderEmail && m.senderEmail.toLowerCase() === myEmailLow);
+        return !isMe;
+      });
+
+      const wordFreq = {};
+      const emoFreq = {};
+      let totalLen = 0;
+      let lowerCount = 0;
+      let plusCount = 0;
+
+      peerMsgs.forEach(m => {
+        const raw = m.text || "";
+        if (/\[c=|\[b\]|\[i\]|·\$/i.test(raw)) plusCount++;
+        const clean = stripPlusTags(raw);
+        totalLen += clean.length;
+        if (clean === clean.toLowerCase()) lowerCount++;
+
+        const emos = clean.match(/(?::[-']?[)D(PO@$]|;-\)|;\)|\([HLUAKFY8*6]\)|xD|:\)|:D|:P)/gi) || [];
+        emos.forEach(e => { emoFreq[e] = (emoFreq[e] || 0) + 1; });
+
+        const words = clean.toLowerCase().split(/[^a-zà-ÿ0-9]+/i).filter(w => w.length >= 2 && w.length <= 18);
+        words.forEach(w => {
+          if (!AI_STOPWORDS.has(w) && !/^\d+$/.test(w)) {
+            wordFreq[w] = (wordFreq[w] || 0) + 1;
+          }
+        });
+      });
+
+      const topWords = Object.entries(wordFreq).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([w]) => w);
+      const topEmos = Object.entries(emoFreq).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([e]) => e);
+      const avgLen = peerMsgs.length ? Math.round(totalLen / peerMsgs.length) : 38;
+      const mostlyLower = peerMsgs.length ? (lowerCount / peerMsgs.length) > 0.65 : true;
+
+      // Sample up to 24 diverse real messages from across the contact's history (memories + voice)
+      const samples = [];
+      if (peerMsgs.length <= 24) {
+        peerMsgs.forEach(m => samples.push(stripPlusTags(m.text).slice(0, 180)));
+      } else {
+        const step = peerMsgs.length / 24;
+        for (let i = 0; i < 24; i++) {
+          const m = peerMsgs[Math.min(peerMsgs.length - 1, Math.floor(i * step))];
+          samples.push(stripPlusTags(m.text).slice(0, 180));
+        }
+      }
+
+      return {
+        peerMsgCount: peerMsgs.length,
+        avgLen,
+        mostlyLower,
+        usesPlus: plusCount > 0,
+        topWords,
+        topEmos,
+        samples
+      };
+    }
+
+    function buildContactPersonaSystemPrompt(contact) {
+      const dna = extractContactPersonaDNA(contact);
+      const myName = getResolvedMyName();
+      const customNote = (aiPersonaState.contactNotes[contact.id] || "").trim();
+
+      const lines = [
+        `You are roleplaying as "${contact.displayNameClean}" chatting with "${myName}" on Windows Live Messenger (MSN Messenger 8.5, era 2007/2008).`,
+        `STRICT RULES:`,
+        `- Stay 100% in character as ${contact.displayNameClean}. NEVER say you are an AI, assistant, or language model.`,
+        `- Reply in the exact same language, slang, abbreviations, and informal 2007/2008 MSN texting vibe seen in the real message samples below.`,
+        `- Keep replies concise and natural like real MSN chat (1–2 short lines, average ~${Math.max(15, Math.min(120, dna.avgLen))} chars).`,
+        dna.mostlyLower ? `- Prefer casual lowercase typing like 2007 MSN chat.` : `- Match the capitalization style of the samples.`,
+        dna.topEmos.length ? `- Occasionally use these classic MSN emoticons naturally: ${dna.topEmos.join(" ")}` : `- You may occasionally use classic MSN emoticons like :) :D ;) :P (H) (L).`,
+        dna.topWords.length ? `- Characteristic vocabulary / slang from their logs: ${dna.topWords.join(", ")}.` : ``,
+        customNote ? `- Additional persona context provided by user: ${customNote}` : ``
+      ].filter(Boolean);
+
+      if (dna.samples.length > 0) {
+        lines.push(`\nREAL HISTORICAL MESSAGES SENT BY ${contact.displayNameClean} (use these for authentic voice, slang, and shared memories):`);
+        dna.samples.forEach((s, idx) => lines.push(`${idx + 1}. "${s}"`));
+      } else {
+        lines.push(`\nNo historical messages exist yet for this contact — improvise naturally as a nostalgic 2007/2008 MSN friend.`);
+      }
+      return lines.join("\n");
+    }
+
+    function buildRecentChatTurns(contact) {
+      const myNameLow = getResolvedMyName().toLowerCase();
+      const myEmailLow = (state.detectedMyEmail || "").toLowerCase();
+      const recent = (contact.messages || []).filter(m => m && !m.isNudge && m.text && m.text.trim()).slice(-12);
+      return recent.map(m => {
+        const isMe = (m.senderClean || "").toLowerCase() === myNameLow ||
+          (myEmailLow && m.senderEmail && m.senderEmail.toLowerCase() === myEmailLow);
+        return {
+          role: isMe ? "user" : "assistant",
+          content: stripPlusTags(m.text)
+        };
+      });
+    }
+
+    async function callAiProvider(systemPrompt, turns) {
+      const provider = aiPersonaState.provider;
+
+      if (provider === "ollama") {
+        const base = (aiPersonaState.ollamaUrl || "http://localhost:11434").replace(/\/+$/, "");
+        const model = (aiPersonaState.ollamaModel || "llama3.2").trim();
+        const res = await fetch(`${base}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            stream: false,
+            messages: [{ role: "system", content: systemPrompt }, ...turns]
+          })
+        });
+        if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
+        const data = await res.json();
+        return (data?.message?.content || data?.response || "").trim();
+      }
+
+      if (provider === "gemini") {
+        const key = (aiPersonaState.geminiKey || "").trim();
+        if (!key) throw new Error(tx("aiNoKey", { provider: "Gemini" }));
+        const model = aiPersonaState.geminiModel || "gemini-2.5-flash";
+        const contents = turns.map(turn => ({
+          role: turn.role === "assistant" ? "model" : "user",
+          parts: [{ text: turn.content }]
+        }));
+        if (!contents.length) contents.push({ role: "user", parts: [{ text: "hey!" }] });
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.85, maxOutputTokens: 180 }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          throw new Error(`Gemini HTTP ${res.status}${errTxt ? ": " + errTxt.slice(0, 100) : ""}`);
+        }
+        const data = await res.json();
+        return (data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "").trim();
+      }
+
+      if (provider === "groq") {
+        const key = (aiPersonaState.groqKey || "").trim();
+        if (!key) throw new Error(tx("aiNoKey", { provider: "Groq" }));
+        const model = aiPersonaState.groqModel || "llama-3.3-70b-versatile";
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.85,
+            max_tokens: 180,
+            messages: [{ role: "system", content: systemPrompt }, ...turns]
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          throw new Error(`Groq HTTP ${res.status}${errTxt ? ": " + errTxt.slice(0, 100) : ""}`);
+        }
+        const data = await res.json();
+        return (data?.choices?.[0]?.message?.content || "").trim();
+      }
+
+      throw new Error("Unknown AI provider");
+    }
+
+    async function triggerAiPersonaReply(contact) {
+      if (!contact || aiPersonaState.busyContactId === contact.id) return;
+      aiPersonaState.busyContactId = contact.id;
+
+      const strip = document.getElementById("chatInfoStrip");
+      if (strip) {
+        strip.innerHTML = `<span><span class="ai-typing-dot">✍️</span> ${escapeHtml(tx("aiTyping", { name: contact.displayNameClean }))}</span>`;
+      }
+
+      try {
+        const sysPrompt = buildContactPersonaSystemPrompt(contact);
+        const turns = buildRecentChatTurns(contact);
+        const reply = await callAiProvider(sysPrompt, turns);
+        if (!reply) throw new Error("Empty AI reply");
+
+        contact.messages.push({
+          senderRaw: contact.displayNameRaw,
+          senderClean: contact.displayNameClean,
+          senderEmail: contact.emails[0] || null,
+          dateTime: getNowPtDateTime(),
+          sessionId: getTodayPtDate(),
+          style: "",
+          text: reply,
+          isNudge: false
+        });
+
+        // STRICT AUDIO RULE: Play official new-message sound when AI Persona reply arrives!
+        soundEngine.playMessage();
+        applyContactStatusAndGroups(state.contacts);
+        renderContactList();
+        if (state.selectedContactId === contact.id) {
+          renderActiveChat(true);
+        }
+        if (strip) {
+          strip.innerHTML = `<span>🤖 <b>${escapeHtml(contact.displayNameClean)}</b> (${escapeHtml(aiPersonaState.provider)})</span>`;
+        }
+      } catch (err) {
+        if (strip) {
+          strip.innerHTML = `<span style="color:#9e1c1c;">⚠️ AI Persona: ${escapeHtml(err?.message || String(err))}</span>`;
+        }
+      } finally {
+        aiPersonaState.busyContactId = null;
+      }
+    }
+
+    function syncAiProviderPanels() {
+      const p = document.getElementById("aiProviderSelect").value;
+      document.getElementById("aiConfigOllama").style.display = p === "ollama" ? "block" : "none";
+      document.getElementById("aiConfigGemini").style.display = p === "gemini" ? "block" : "none";
+      document.getElementById("aiConfigGroq").style.display = p === "groq" ? "block" : "none";
+    }
+
+    function openAiPersonaModal() {
+      syncExtraUiTranslations();
+      document.getElementById("aiEnabledCheckbox").checked = Boolean(aiPersonaState.enabled);
+      document.getElementById("aiProviderSelect").value = aiPersonaState.provider || "ollama";
+      document.getElementById("aiOllamaUrl").value = aiPersonaState.ollamaUrl || "http://localhost:11434";
+      document.getElementById("aiOllamaModel").value = aiPersonaState.ollamaModel || "llama3.2";
+      document.getElementById("aiGeminiKey").value = aiPersonaState.geminiKey || "";
+      document.getElementById("aiGeminiModel").value = aiPersonaState.geminiModel || "gemini-2.5-flash";
+      document.getElementById("aiGroqKey").value = aiPersonaState.groqKey || "";
+      document.getElementById("aiGroqModel").value = aiPersonaState.groqModel || "llama-3.3-70b-versatile";
+      syncAiProviderPanels();
+
+      const statusBox = document.getElementById("aiTestStatus");
+      statusBox.textContent = "";
+      statusBox.className = "ai-status-msg";
+
+      const contact = state.contacts.find(c => c.id === state.selectedContactId);
+      const dnaBox = document.getElementById("aiContactDnaBox");
+      const notesInp = document.getElementById("aiContactNotes");
+      if (contact) {
+        const dna = extractContactPersonaDNA(contact);
+        notesInp.value = aiPersonaState.contactNotes[contact.id] || "";
+        notesInp.disabled = false;
+        const chips = [
+          ...dna.topWords.slice(0, 6).map(w => `<span class="ai-dna-chip">${escapeHtml(w)}</span>`),
+          ...dna.topEmos.slice(0, 4).map(e => `<span class="ai-dna-chip">${escapeHtml(e)}</span>`)
+        ].join("");
+        dnaBox.innerHTML = `
+          <div><b>🧬 ${escapeHtml(tx("aiDnaHeader", { name: contact.displayNameClean }))}</b></div>
+          <div style="margin-top:2px;color:#4a6b8c;">${dna.peerMsgCount > 0 ? escapeHtml(tx("aiDnaMsgs", { n: dna.peerMsgCount })) + ` • ~${dna.avgLen} chars/msg` : escapeHtml(tx("aiDnaNoMsgs"))}</div>
+          ${chips ? `<div class="ai-dna-chips">${chips}</div>` : ""}
+        `;
+      } else {
+        notesInp.value = "";
+        notesInp.disabled = true;
+        dnaBox.innerHTML = `<div>Select a contact to inspect their extracted persona style.</div>`;
+      }
+
+      document.getElementById("aiPersonaModal").classList.add("open");
+    }
+
+    function readAiModalIntoState() {
+      aiPersonaState.enabled = document.getElementById("aiEnabledCheckbox").checked;
+      aiPersonaState.provider = document.getElementById("aiProviderSelect").value;
+      aiPersonaState.ollamaUrl = document.getElementById("aiOllamaUrl").value.trim() || "http://localhost:11434";
+      aiPersonaState.ollamaModel = document.getElementById("aiOllamaModel").value.trim() || "llama3.2";
+      aiPersonaState.geminiKey = document.getElementById("aiGeminiKey").value.trim();
+      aiPersonaState.geminiModel = document.getElementById("aiGeminiModel").value;
+      aiPersonaState.groqKey = document.getElementById("aiGroqKey").value.trim();
+      aiPersonaState.groqModel = document.getElementById("aiGroqModel").value;
+      if (state.selectedContactId) {
+        aiPersonaState.contactNotes[state.selectedContactId] = document.getElementById("aiContactNotes").value.trim();
+      }
+      saveAiPersonaState();
+      updateAiToggleVisual();
+    }
+
+    document.getElementById("aiProviderSelect").addEventListener("change", syncAiProviderPanels);
+    document.getElementById("btnAiSettings").addEventListener("click", openAiPersonaModal);
+    document.getElementById("btnToggleAiMode").addEventListener("click", () => {
+      // If turning on without a key on Gemini/Groq, open config modal so user can enter it right away
+      if (!aiPersonaState.enabled && ((aiPersonaState.provider === "gemini" && !aiPersonaState.geminiKey) || (aiPersonaState.provider === "groq" && !aiPersonaState.groqKey))) {
+        openAiPersonaModal();
+        document.getElementById("aiEnabledCheckbox").checked = true;
+        return;
+      }
+      aiPersonaState.enabled = !aiPersonaState.enabled;
+      saveAiPersonaState();
+      updateAiToggleVisual();
+    });
+    document.getElementById("closeAiModal").addEventListener("click", () => document.getElementById("aiPersonaModal").classList.remove("open"));
+    document.getElementById("btnCancelAiModal").addEventListener("click", () => document.getElementById("aiPersonaModal").classList.remove("open"));
+    document.getElementById("aiPersonaModal").addEventListener("click", e => {
+      if (e.target.id === "aiPersonaModal") document.getElementById("aiPersonaModal").classList.remove("open");
+    });
+    document.getElementById("btnSaveAiModal").addEventListener("click", () => {
+      readAiModalIntoState();
+      document.getElementById("aiPersonaModal").classList.remove("open");
+    });
+
+    document.getElementById("btnFetchOllamaModels").addEventListener("click", async () => {
+      const base = (document.getElementById("aiOllamaUrl").value || "http://localhost:11434").replace(/\/+$/, "");
+      const statusBox = document.getElementById("aiTestStatus");
+      statusBox.textContent = "⏳ Loading Ollama models...";
+      statusBox.className = "ai-status-msg ok";
+      try {
+        const res = await fetch(`${base}/api/tags`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const models = (data?.models || []).map(m => m.name).filter(Boolean);
+        const dl = document.getElementById("ollamaModelList");
+        if (models.length && dl) {
+          dl.innerHTML = models.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+          document.getElementById("aiOllamaModel").value = models[0];
+          statusBox.textContent = `✅ Found ${models.length} model(s): ${models.slice(0, 4).join(", ")}`;
+          statusBox.className = "ai-status-msg ok";
+        } else {
+          statusBox.textContent = "⚠️ Connected, but no local Ollama models found (run `ollama pull llama3.2`).";
+          statusBox.className = "ai-status-msg err";
+        }
+      } catch (err) {
+        statusBox.textContent = `❌ Ollama unreachable: ${err?.message || err}`;
+        statusBox.className = "ai-status-msg err";
+      }
+    });
+
+    document.getElementById("btnTestAiConn").addEventListener("click", async () => {
+      readAiModalIntoState();
+      const statusBox = document.getElementById("aiTestStatus");
+      statusBox.textContent = "⏳ Testing connection...";
+      statusBox.className = "ai-status-msg ok";
+      try {
+        const contact = state.contacts.find(c => c.id === state.selectedContactId) || { id: "demo", displayNameClean: "Friend", messages: [] };
+        const reply = await callAiProvider(buildContactPersonaSystemPrompt(contact), [{ role: "user", content: "hey! tudo bem? :)" }]);
+        statusBox.textContent = `✅ OK (${aiPersonaState.provider}): "${reply.slice(0, 100)}"`;
+        statusBox.className = "ai-status-msg ok";
+      } catch (err) {
+        statusBox.textContent = `❌ ${err?.message || err}`;
+        statusBox.className = "ai-status-msg err";
       }
     });
 
