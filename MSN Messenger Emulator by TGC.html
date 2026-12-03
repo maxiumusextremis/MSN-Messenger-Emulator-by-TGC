@@ -6624,6 +6624,17 @@
       if (dnaBox) dnaBox.innerHTML = "";
       const aiSt = clone.querySelector("#aiTestStatus");
       if (aiSt) { aiSt.textContent = ""; aiSt.className = "ai-status-msg"; }
+      clone.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(vt => {
+        vt.classList.toggle("active", vt.getAttribute("data-vtab") === "all");
+      });
+      clone.querySelector("#btnSortContacts")?.classList.remove("sort-active");
+      clone.querySelectorAll(".wlm8-menu-trigger.active").forEach(tr => tr.classList.remove("active"));
+      const aiBtnClone = clone.querySelector("#btnToggleAiMode");
+      if (aiBtnClone) { aiBtnClone.classList.remove("ai-on"); aiBtnClone.textContent = "🤖 AI: OFF"; }
+      const plusBtnClone = clone.querySelector("#btnTogglePlusRaw");
+      if (plusBtnClone) plusBtnClone.textContent = "🎨 Plus! On";
+      const infoStripClone = clone.querySelector("#chatInfoStrip");
+      if (infoStripClone) infoStripClone.innerHTML = "<span>💬 Classic MSN / Windows Live Messenger Log Emulator (2006–2008)</span>";
 
       const fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
       const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
