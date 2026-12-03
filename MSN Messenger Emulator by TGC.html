@@ -572,19 +572,29 @@
         min-width: 0 !important;
         height: 100%;
       }
-      .chat-win.popup-open {
+      #chatWindow.chat-win.popup-open {
         left: 6px !important;
         top: 6px !important;
         width: calc(100% - 12px) !important;
         height: calc(100% - 46px) !important;
         min-width: 0 !important;
-        resize: none;
+        min-height: 0 !important;
+      }
+      #chatWindow .win-resizer,
+      #chatWindow .win-resize-grip,
+      .dp-collapse-handle {
+        display: none !important;
       }
       .chat-avatars-col {
         width: 100% !important;
         flex-direction: row !important;
         justify-content: space-around !important;
-        padding-top: 4px;
+        padding-top: 2px;
+      }
+      .chat-dp-frame {
+        width: 64px !important;
+        height: 70px !important;
+        padding: 3px 3px 10px 3px !important;
       }
       .chat-main-split {
         flex-direction: column;
@@ -1977,6 +1987,110 @@
       border-color: #4f88bd;
     }
 
+    /* Classic WLM 8.5 Menu Bar (toggleable) */
+    .wlm8-menubar {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      height: 22px;
+      padding: 0 6px;
+      background: linear-gradient(180deg, #f3f7fc 0%, #dde9f5 100%);
+      border-bottom: 1px solid var(--wlm-bar-border);
+      font-size: 11px;
+      color: #16324f;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+    .wlm8-menubar.visible { display: flex; }
+    .wlm8-menu-trigger {
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #16324f;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .wlm8-menu-trigger:hover,
+    .wlm8-menu-trigger.active {
+      background: linear-gradient(180deg, #ffffff 0%, #cde3f9 100%);
+      border-color: #7ea8d1;
+    }
+
+    /* Classic Windows Vista / WLM 8.5 Dropdown & Right-Click Context Menu */
+    .wlm-popup-menu {
+      display: none;
+      position: fixed;
+      z-index: 460;
+      min-width: 196px;
+      background: #f9fbfe;
+      border: 1px solid #6b91b8;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(8, 28, 52, 0.34), inset 0 1px 0 #ffffff;
+      padding: 3px;
+      font-size: 11.5px;
+      color: #152e47;
+    }
+    .wlm-popup-menu.open { display: block; }
+    .wlm-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      color: #152e47;
+      font-size: 11.5px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wlm-menu-item:hover {
+      background: linear-gradient(180deg, #eef6ff 0%, #d2e7fc 100%);
+      border-color: #88b5e0;
+    }
+    .wlm-menu-item.active-choice {
+      font-weight: 700;
+      color: #0e4a86;
+    }
+    .wlm-menu-sep {
+      height: 1px;
+      background: #d5e3f0;
+      margin: 3px 4px;
+    }
+    .status-dot-mini {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.28);
+      flex-shrink: 0;
+    }
+
+    /* Authentic WLM 8.5 Collapsible Display Picture Strip */
+    .dp-collapse-handle {
+      width: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 3px;
+      color: #5b7fa3;
+      font-size: 10px;
+      user-select: none;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .dp-collapse-handle:hover {
+      background: #ffffff;
+      border-color: #96badb;
+      color: #164878;
+    }
     .chat-avatars-col {
       width: 124px;
       display: flex;
@@ -1984,6 +2098,121 @@
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
+      transition: width 0.15s ease;
+    }
+    .chat-avatars-col.collapsed {
+      display: none;
+    }
+
+    /* Authentic WLM 8.5 Chat Backgrounds */
+    .chat-messages-box {
+      position: relative;
+    }
+    .chat-messages-area[data-chat-bg="aero"] {
+      background:
+        radial-gradient(ellipse 90% 45% at 15% 0%, rgba(160, 212, 250, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 50% at 92% 95%, rgba(126, 200, 145, 0.22) 0%, transparent 65%),
+        #ffffff;
+    }
+    .chat-messages-area[data-chat-bg="clouds"] {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(202, 229, 252, 0.42) 0%, transparent 34%),
+        radial-gradient(circle at 76% 32%, rgba(190, 222, 250, 0.36) 0%, transparent 38%),
+        radial-gradient(circle at 46% 78%, rgba(212, 236, 255, 0.42) 0%, transparent 40%),
+        linear-gradient(180deg, #f3f9ff 0%, #ffffff 100%);
+    }
+    .chat-messages-area[data-chat-bg="mint"] {
+      background:
+        radial-gradient(ellipse 80% 55% at 85% 15%, rgba(154, 224, 174, 0.25) 0%, transparent 65%),
+        linear-gradient(180deg, #f5fcf7 0%, #ffffff 100%);
+    }
+    .chat-messages-area[data-chat-bg="night"] {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(130, 165, 220, 0.22) 0%, transparent 30%),
+        radial-gradient(circle at 82% 72%, rgba(164, 136, 218, 0.22) 0%, transparent 35%),
+        linear-gradient(180deg, #f1f4fa 0%, #f8faff 100%);
+    }
+
+    /* Animated WLM 7.5 / 8.5 Winks Overlay */
+    .chat-wink-overlay {
+      display: none;
+      position: absolute;
+      inset: 26px 8px 8px 8px;
+      z-index: 40;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(232,244,255,0.28) 70%, transparent 100%);
+    }
+    .chat-wink-overlay.playing {
+      display: flex;
+      animation: winkFade 2.1s ease forwards;
+    }
+    .chat-wink-icon {
+      font-size: 74px;
+      filter: drop-shadow(0 8px 16px rgba(15, 42, 72, 0.28));
+      animation: winkBounce 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) 2;
+    }
+    .chat-wink-caption {
+      margin-top: 6px;
+      padding: 3px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #8eb5da;
+      color: #154270;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    }
+    @keyframes winkBounce {
+      0%   { transform: scale(0.35) rotate(-14deg); }
+      45%  { transform: scale(1.25) rotate(8deg); }
+      75%  { transform: scale(0.95) rotate(-4deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+    @keyframes winkFade {
+      0%   { opacity: 0; }
+      12%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .winks-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .wink-pick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 4px;
+      border: 1px solid #c2d7ec;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 10px;
+      color: #1c3f63;
+    }
+    .wink-pick-btn:hover {
+      background: #e1f0fe;
+      border-color: #6b9dd1;
+    }
+    .wink-pick-btn .wink-em { font-size: 21px; line-height: 1.1; }
+
+    .chat-msg-link {
+      color: #155fa8;
+      text-decoration: underline;
+    }
+    .chat-msg-link:hover {
+      color: #0b3c70;
+    }
+    .wlm8-sc-btn.muted-on {
+      background: rgba(255, 224, 224, 0.85);
+      border-color: #d68b8b;
+      color: #8c1a1a;
     }
 
     .chat-dp-card {
@@ -2411,6 +2640,15 @@
         </div>
       </div>
 
+      <!-- Classic WLM 8.5 Toggleable Menu Bar (File | Contacts | Actions | Tools | Help) -->
+      <div class="wlm8-menubar" id="wlmMenuBar">
+        <button type="button" class="wlm8-menu-trigger" data-wlm-menu="file" id="menuTrigFile">File</button>
+        <button type="button" class="wlm8-menu-trigger" data-wlm-menu="contacts" id="menuTrigContacts">Contacts</button>
+        <button type="button" class="wlm8-menu-trigger" data-wlm-menu="actions" id="menuTrigActions">Actions</button>
+        <button type="button" class="wlm8-menu-trigger" data-wlm-menu="tools" id="menuTrigTools">Tools</button>
+        <button type="button" class="wlm8-menu-trigger" data-wlm-menu="help" id="menuTrigHelp">Help</button>
+      </div>
+
       <!-- Slate-Blue Header with Classic Photo Frame -->
       <div class="wlm8-header">
         <div class="wlm8-photo-frame avatar-clickable" id="myStatusFrame" title="Click to change display picture">
@@ -2440,6 +2678,8 @@
             <div class="wlm8-sc-btn" id="btnExportEmails" title="Copy all extracted emails">📇</div>
             <div class="wlm8-sc-btn" id="btnMyMusicToggle" title="What I'm Listening To (YouTube)">🎧</div>
             <div class="wlm8-sc-btn" id="btnThemeColorize" title="Colorize Windows Live Messenger 8.5">🖌️</div>
+            <div class="wlm8-sc-btn" id="btnToggleMute" title="Mute / Unmute MSN sounds">🔊</div>
+            <div class="wlm8-sc-btn" id="btnToggleMenuBar" title="Show classic menu bar (File / Contacts / Actions / Tools / Help)" style="margin-left:auto;">☰ ▾</div>
           </div>
         </div>
       </div>
@@ -2536,6 +2776,10 @@
               <span data-i18n="infoBanner">💡 Drag &amp; drop your MSN / Messenger Plus! logs folder (.xml / .ple) anywhere to load your archive.</span>
             </div>
             <div class="chat-messages-area" id="chatMessagesArea"></div>
+            <div class="chat-wink-overlay" id="chatWinkOverlay">
+              <div class="chat-wink-icon" id="chatWinkIcon">💋</div>
+              <div class="chat-wink-caption" id="chatWinkCaption"></div>
+            </div>
           </div>
 
           <div class="chat-compose-box">
@@ -2567,10 +2811,32 @@
                 <span class="font-color-dot" data-color="#d84315" style="background:#d84315;" title="Burnt Orange"></span>
               </div>
             </div>
+            <div class="font-picker-popup" id="winksPickerPopup" style="width:248px;">
+              <div class="wlm-popover-title">
+                <span id="winksPopupTitle">✨ Classic MSN Winks</span>
+                <button type="button" id="closeWinksPicker" style="border:none;background:none;cursor:pointer;font-weight:700;color:#41688f;">✕</button>
+              </div>
+              <div class="winks-picker-grid" id="winksPickerGrid"></div>
+            </div>
+            <div class="font-picker-popup" id="chatBgPopup" style="width:220px;">
+              <div class="wlm-popover-title">
+                <span id="chatBgPopupTitle">🖼️ Chat Background</span>
+                <button type="button" id="closeChatBgPicker" style="border:none;background:none;cursor:pointer;font-weight:700;color:#41688f;">✕</button>
+              </div>
+              <div class="music-preset-list" id="chatBgList" style="margin-bottom:0;">
+                <button type="button" class="music-preset-btn" data-bg-choice="white">⬜ Classic White</button>
+                <button type="button" class="music-preset-btn" data-bg-choice="aero">🌊 Vista Aero Waves</button>
+                <button type="button" class="music-preset-btn" data-bg-choice="clouds">☁️ Soft Sky Clouds</button>
+                <button type="button" class="music-preset-btn" data-bg-choice="mint">🍃 Mint Breeze</button>
+                <button type="button" class="music-preset-btn" data-bg-choice="night">🌙 Soft Lavender Dusk</button>
+              </div>
+            </div>
             <div class="compose-toolbar">
               <button type="button" class="c-tool" id="btnComposeFont" title="Change Font &amp; Color"><b>A</b></button>
               <button type="button" class="c-tool" id="btnInsertEmo" data-i18n="emoticonsBtn">😊 Emoticons</button>
+              <button type="button" class="c-tool" id="btnComposeWinks" title="Send a classic animated Wink">✨ Winks</button>
               <button type="button" class="c-tool" id="btnComposeNudge">🫨 Nudge</button>
+              <button type="button" class="c-tool" id="btnChatBg" title="Change conversation background">🖼️</button>
               <button type="button" class="c-tool" id="btnPlusColorSample">[c=4]Plus![/c]</button>
             </div>
             <div class="compose-input-row">
@@ -2583,8 +2849,11 @@
           </div>
         </div>
 
+        <!-- Classic WLM 8.5 Show/Hide Display Pictures Handle -->
+        <div class="dp-collapse-handle" id="btnToggleDpCol" title="Hide / Show Display Pictures">▸</div>
+
         <!-- Right Avatar Column: PEER on top, ME on bottom (Empty WLM Silhouette) -->
-        <div class="chat-avatars-col">
+        <div class="chat-avatars-col" id="chatAvatarsCol">
           <div class="chat-dp-card">
             <div class="chat-dp-frame" id="peerDpFrame">
               <div class="chat-dp-inner avatar-clickable" id="peerDpAvatar" title="Click to change contact picture"></div>
@@ -2647,6 +2916,11 @@
         <button type="button" class="hovercard-chat-btn" id="btnApplyCustomMusic">OK</button>
       </div>
     </div>
+
+    <!-- Authentic WLM 8.5 7-State Status Menu, Classic Menu Dropdown, and Contact Right-Click Context Menu -->
+    <div class="wlm-popup-menu" id="statusDropdownMenu"></div>
+    <div class="wlm-popup-menu" id="wlmDropdownMenu"></div>
+    <div class="wlm-popup-menu" id="contactContextMenu"></div>
   </div>
 
   <!-- CLASSIC WINDOWS MESSENGER TASKBAR -->
@@ -3582,6 +3856,8 @@
     class MsnSoundEngine {
       constructor() {
         this.ctx = null;
+        this.muted = false;
+        try { this.muted = localStorage.getItem("msn_tgc_muted_v1") === "1"; } catch (_) {}
         this.sources = {
           online: "https://www.myinstants.com/media/sounds/msn-contact-online-2002-2005.mp3",
           nudge: "https://www.myinstants.com/media/sounds/nudge.mp3",
@@ -3619,6 +3895,7 @@
       }
 
       playUrlWithFallback(type, fallbackFn) {
+        if (this.muted) return;
         const player = this.players[type];
         if (player) {
           try {
@@ -3876,7 +4153,7 @@
     function formatMsnText(rawText, enablePlus = true) {
       if (!rawText) return "";
       if (!enablePlus) {
-        return replaceEmoticons(escapeHtml(stripPlusTags(rawText)));
+        return replaceEmoticons(linkifyEscapedUrls(escapeHtml(stripPlusTags(rawText))));
       }
 
       const normalized = normalizeLegacyPlusCodes(rawText);
@@ -3917,9 +4194,18 @@
         if (strike > 0) decos.push("line-through");
         if (decos.length) styles.push(`text-decoration:${decos.join(" ")}`);
 
-        const content = replaceEmoticons(escapeHtml(part));
+        const content = replaceEmoticons(linkifyEscapedUrls(escapeHtml(part)));
         return styles.length ? `<span style="${styles.join(";")}">${content}</span>` : content;
       }).join("");
+    }
+
+    function linkifyEscapedUrls(escapedText) {
+      if (!escapedText || !/https?:\/\//i.test(escapedText)) return escapedText;
+      return escapedText.replace(/\b(https?:\/\/[^\s<>"'()]+(?:\([^\s<>"']*\)[^\s<>"']*)*)/gi, rawUrl => {
+        const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, "");
+        const trailing = rawUrl.slice(cleanUrl.length);
+        return `<a class="chat-msg-link" href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
+      });
     }
 
     /* =========================================================================
@@ -4320,7 +4606,9 @@
       sortMode: "messages",
       composeFont: "Tahoma",
       composeColor: "#003399",
-      myMusic: ""
+      myMusic: "",
+      drafts: {},
+      chatBg: "white"
     };
 
     function pad2(n) {
@@ -4836,6 +5124,17 @@
 
       state.pendingImportContacts = null;
       state.renderedMsgLimit = 300;
+      if (mode === "replace") {
+        state.openChatIds = [];
+        state.unreadChatIds.clear();
+        state.drafts = {};
+        const cw = document.getElementById("chatWindow");
+        if (cw) cw.classList.remove("popup-open", "minimized", "maximized", "focused");
+      } else {
+        const validIds = new Set(state.contacts.map(c => c.id));
+        state.openChatIds = state.openChatIds.filter(id => validIds.has(id));
+        state.unreadChatIds.forEach(id => { if (!validIds.has(id)) state.unreadChatIds.delete(id); });
+      }
       if (state.contacts.length) {
         if (!state.contacts.some(c => c.id === state.selectedContactId)) {
           state.selectedContactId = state.contacts[0].id;
@@ -4843,6 +5142,7 @@
         rebuildIdentitySelector();
         renderContactList();
         renderActiveChat();
+        if (typeof renderTaskbarChats === "function") renderTaskbarChats();
         const totalImportedMsgs = state.contacts.reduce((acc, c) => acc + c.messages.length, 0);
         const strip = document.getElementById("chatInfoStrip");
         if (strip) {
@@ -4975,7 +5275,20 @@
       renderContactList();
     }
 
+    function switchContactDraftAndSearch(prevId, nextId) {
+      if (prevId === nextId) return;
+      const inp = document.getElementById("simMessageInput");
+      if (inp) {
+        if (prevId) state.drafts[prevId] = inp.value;
+        inp.value = state.drafts[nextId] || "";
+      }
+      const srch = document.getElementById("msgSearchInput");
+      if (srch && srch.value) srch.value = "";
+    }
+
     function selectContact(id) {
+      const prevId = state.selectedContactId;
+      switchContactDraftAndSearch(prevId, id);
       state.selectedContactId = id;
       state.renderedMsgLimit = 300;
       renderContactList();
@@ -5191,12 +5504,16 @@
     document.getElementById("btnDownloadHtml").addEventListener("click", () => {
       const clone = document.documentElement.cloneNode(true);
       clone.querySelectorAll(".modal-backdrop").forEach(el => el.classList.remove("open"));
-      ["#emoPickerPopup", "#themeColorPopup", "#musicPickerPopup", "#fontPickerPopup"].forEach(sel => {
+      ["#emoPickerPopup", "#themeColorPopup", "#musicPickerPopup", "#fontPickerPopup", "#winksPickerPopup", "#chatBgPopup", "#statusDropdownMenu", "#wlmDropdownMenu", "#contactContextMenu"].forEach(sel => {
         const p = clone.querySelector(sel);
         if (p) p.classList.remove("open");
       });
+      const winkOv = clone.querySelector("#chatWinkOverlay");
+      if (winkOv) winkOv.classList.remove("playing");
       const hcEl = clone.querySelector("#contactHoverCard");
       if (hcEl) { hcEl.classList.remove("visible"); hcEl.innerHTML = ""; }
+      const psmClone = clone.querySelector("#myPsmBox");
+      if (psmClone) psmClone.textContent = "<Type a personal message> ▾";
       const bodyClone = clone.querySelector("body");
       if (bodyClone) bodyClone.removeAttribute("data-wlm-theme");
       const toastEl = clone.querySelector("#wlmToast");
@@ -5319,16 +5636,35 @@
       document.getElementById("wlmToast").classList.remove("visible");
     });
 
+    // Authentic Windows Live Messenger 8.5 7-state status list!
     const statusCycle = [
-      { key: "online", cls: "" },
-      { key: "busy", cls: "busy" },
-      { key: "away", cls: "away" },
-      { key: "offline", cls: "offline" }
+      { key: "online",  cls: "",        dot: "#5ec734" },
+      { key: "busy",    cls: "busy",    dot: "#d93426" },
+      { key: "brb",     cls: "away",    dot: "#f09d26" },
+      { key: "away",    cls: "away",    dot: "#f09d26" },
+      { key: "phone",   cls: "busy",    dot: "#d93426" },
+      { key: "lunch",   cls: "away",    dot: "#f09d26" },
+      { key: "offline", cls: "offline", dot: "#9aa8b5" }
     ];
+    const WLM_EXTRA_STATUS_LABELS = {
+      en:      { brb: "Be Right Back", phone: "On the Phone", lunch: "Out to Lunch" },
+      "pt-PT": { brb: "Volto Já",      phone: "Ao Telefone",  lunch: "A Almoçar" },
+      "pt-BR": { brb: "Volto Logo",    phone: "Ao Telefone",  lunch: "Saí para Almoçar" },
+      es:      { brb: "Vuelvo enseguida", phone: "Al teléfono", lunch: "Salí a comer" },
+      fr:      { brb: "De retour dans une minute", phone: "Au téléphone", lunch: "Parti manger" },
+      de:      { brb: "Bin gleich zurück", phone: "Am Telefon", lunch: "Beim Essen" },
+      it:      { brb: "Torno subito",  phone: "Al telefono",  lunch: "A pranzo" },
+      pl:      { brb: "Zaraz wracam",  phone: "Rozmawia przez telefon", lunch: "Na obiedzie" },
+      nl:      { brb: "Zo terug",      phone: "Aan de telefoon", lunch: "Aan het lunchen" }
+    };
     let statusIdx = 0;
-    function applyMyStatusVisual(statusKey) {
+    function getStatusLabel(statusKey) {
       const d = LOGIN_UI_I18N[state.lang] || LOGIN_UI_I18N.en;
-      const labelMap = { online: d.online, busy: d.busy, away: d.away, offline: d.offline };
+      const ex = WLM_EXTRA_STATUS_LABELS[state.lang] || WLM_EXTRA_STATUS_LABELS.en;
+      const map = { online: d.online, busy: d.busy, away: d.away, offline: d.offline, brb: ex.brb, phone: ex.phone, lunch: ex.lunch };
+      return map[statusKey] || "Online";
+    }
+    function applyMyStatusVisual(statusKey, persist = true) {
       const st = statusCycle.find(s => s.key === statusKey) || statusCycle[0];
       statusIdx = statusCycle.indexOf(st);
       const frame = document.getElementById("myStatusFrame");
@@ -5338,11 +5674,30 @@
         frame.classList.add("avatar-clickable");
         if (st.cls) frame.classList.add(st.cls);
       }
-      if (lbl) lbl.textContent = `(${labelMap[st.key] || "Online"}) ▾`;
+      if (lbl) lbl.textContent = `(${getStatusLabel(st.key)}) ▾`;
+      if (persist) {
+        try { localStorage.setItem("msn_tgc_my_status_v1", st.key); } catch (_) {}
+      }
     }
-    document.getElementById("myStatusLabel").addEventListener("click", () => {
-      statusIdx = (statusIdx + 1) % statusCycle.length;
-      applyMyStatusVisual(statusCycle[statusIdx].key);
+    document.getElementById("myStatusLabel").addEventListener("click", e => {
+      e.stopPropagation();
+      const menu = document.getElementById("statusDropdownMenu");
+      if (!menu) return;
+      const isOpen = menu.classList.contains("open");
+      if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+      if (isOpen) return;
+      const curKey = statusCycle[statusIdx]?.key || "online";
+      menu.innerHTML = statusCycle.map((st, idx) => `
+        ${idx === statusCycle.length - 1 ? '<div class="wlm-menu-sep"></div>' : ""}
+        <button type="button" class="wlm-menu-item ${st.key === curKey ? "active-choice" : ""}" data-status-pick="${st.key}">
+          <span class="status-dot-mini" style="background:${st.dot};"></span>
+          <span>${escapeHtml(getStatusLabel(st.key))}</span>
+        </button>
+      `).join("");
+      const r = e.currentTarget.getBoundingClientRect();
+      menu.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - 210, r.left))) + "px";
+      menu.style.top = Math.round(Math.min(window.innerHeight - 230, r.bottom + 4)) + "px";
+      menu.classList.add("open");
     });
 
     function getNowPtDateTime() {
@@ -5373,6 +5728,7 @@
         isNudge: false
       });
       input.value = "";
+      if (contact) delete state.drafts[contact.id];
       applyContactStatusAndGroups(state.contacts);
       renderContactList();
       renderActiveChat();
@@ -5938,10 +6294,11 @@
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
       document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
-      ["emoPickerPopup", "themeColorPopup", "musicPickerPopup", "fontPickerPopup"].forEach(id => {
+      ["emoPickerPopup", "themeColorPopup", "musicPickerPopup", "fontPickerPopup", "winksPickerPopup", "chatBgPopup", "statusDropdownMenu", "wlmDropdownMenu", "contactContextMenu"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove("open");
       });
+      if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
       if (typeof hideContactHoverCard === "function") hideContactHoverCard();
     });
 
@@ -6387,6 +6744,7 @@
       const contact = state.contacts.find(c => c.id === contactId);
       if (!contact) return;
 
+      switchContactDraftAndSearch(state.selectedContactId, contactId);
       state.selectedContactId = contactId;
       state.renderedMsgLimit = 300;
       if (!state.openChatIds.includes(contactId)) {
@@ -6957,9 +7315,371 @@
       if (state.selectedContactId) openChatPopup(state.selectedContactId);
     });
 
+    /* =========================================================================
+       11. AUTHENTIC WLM 8.5 MENU BAR, RIGHT-CLICK CONTEXT MENU, ANIMATED WINKS,
+           CHAT BACKGROUNDS, COLLAPSIBLE DISPLAY PICTURES, MUTE & KEYBOARD NAV
+       ========================================================================= */
+    function closeAllWlmPopupMenus() {
+      ["statusDropdownMenu", "wlmDropdownMenu", "contactContextMenu"].forEach(id => {
+        document.getElementById(id)?.classList.remove("open");
+      });
+      document.querySelectorAll(".wlm8-menu-trigger.active").forEach(b => b.classList.remove("active"));
+    }
+
+    document.getElementById("statusDropdownMenu")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-status-pick]");
+      if (!btn) return;
+      applyMyStatusVisual(btn.getAttribute("data-status-pick"), true);
+      closeAllWlmPopupMenus();
+    });
+
+    // ---- MUTE / UNMUTE SOUNDS ----
+    function syncMuteBtnVisual() {
+      const b = document.getElementById("btnToggleMute");
+      if (!b) return;
+      b.textContent = soundEngine.muted ? "🔇" : "🔊";
+      b.classList.toggle("muted-on", !!soundEngine.muted);
+    }
+    function toggleSoundMute() {
+      soundEngine.muted = !soundEngine.muted;
+      try { localStorage.setItem("msn_tgc_muted_v1", soundEngine.muted ? "1" : "0"); } catch (_) {}
+      syncMuteBtnVisual();
+    }
+    document.getElementById("btnToggleMute")?.addEventListener("click", toggleSoundMute);
+    syncMuteBtnVisual();
+
+    // ---- PERSONAL MESSAGE PERSISTENCE ----
+    const MY_PSM_KEY = "msn_tgc_my_psm_v1";
+    (function initPsmPersistence() {
+      const psmEl = document.getElementById("myPsmBox");
+      if (!psmEl) return;
+      psmEl.addEventListener("blur", () => {
+        const txt = psmEl.textContent.trim();
+        const defaults = Object.values(I18N).map(p => (p.psmPlaceholder || "").trim());
+        try {
+          if (txt && !defaults.includes(txt)) localStorage.setItem(MY_PSM_KEY, txt);
+          else localStorage.removeItem(MY_PSM_KEY);
+        } catch (_) {}
+      });
+    })();
+
+    // ---- CLASSIC WLM 8.5 TOGGLEABLE MENU BAR ----
+    (function initClassicWlmMenuBar() {
+      const bar = document.getElementById("wlmMenuBar");
+      const toggleBtn = document.getElementById("btnToggleMenuBar");
+      const drop = document.getElementById("wlmDropdownMenu");
+      if (!bar || !toggleBtn || !drop) return;
+
+      toggleBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        bar.classList.toggle("visible");
+        closeAllWlmPopupMenus();
+      });
+
+      const menuDefs = {
+        file: () => [
+          { label: "📂 " + t("openFolder"), action: () => document.getElementById("btnOpenFolderHybrid")?.click() },
+          { label: "📄 " + t("openFiles"), action: () => document.getElementById("filesInput")?.click() },
+          { sep: true },
+          { label: "💾 " + t("downloadHtmlBtn"), action: () => document.getElementById("btnDownloadHtml")?.click() },
+          { sep: true },
+          { label: "🚪 " + (LOGIN_UI_I18N[state.lang]?.signIn || "Sign Out"), action: () => openLoginPage() }
+        ],
+        contacts: () => [
+          { label: "🔢 " + tx("sortMessages"), action: () => { state.sortMode = "messages"; document.getElementById("btnSortContacts")?.classList.remove("sort-active"); renderContactList(); } },
+          { label: "🔤 " + tx("sortAlpha"), action: () => { state.sortMode = "alpha"; document.getElementById("btnSortContacts")?.classList.add("sort-active"); renderContactList(); } },
+          { sep: true },
+          { label: "📇 Copy all e-mails", action: () => document.getElementById("btnExportEmails")?.click() },
+          { label: "🖼️ Change My Display Picture...", action: () => openAvatarPicker("me") }
+        ],
+        actions: () => [
+          { label: "💬 Send an Instant Message", action: () => { if (state.selectedContactId) openChatPopup(state.selectedContactId); } },
+          { label: "🔔 " + t("simOnlineBtn"), action: () => triggerOnlineToast() },
+          { sep: true },
+          { label: "🎧 " + tx("musicTitle"), action: () => document.getElementById("btnMyMusicToggle")?.click() }
+        ],
+        tools: () => [
+          { label: "🖌️ " + tx("themeTitle"), action: () => document.getElementById("btnThemeColorize")?.click() },
+          { label: "🔊 " + t("soundsBtn"), action: () => document.getElementById("btnSoundModal")?.click() },
+          { label: (soundEngine.muted ? "🔊 Unmute Sounds" : "🔇 Mute Sounds"), action: () => toggleSoundMute() },
+          { sep: true },
+          { label: "🤖 " + tx("aiBtn"), action: () => openAiPersonaModal() }
+        ],
+        help: () => [
+          { label: "⌨️ Shortcuts: ↑/↓ Navigate • Enter Open Chat • Esc Close", action: () => {} },
+          { sep: true },
+          { label: "🦋 About Windows Live Messenger 8.5 (by TGC)", action: () => {
+            const strip = document.getElementById("chatInfoStrip");
+            if (strip) strip.innerHTML = `<span>🦋 <b>Windows Live Messenger 8.5 Emulator by TGC</b> — 100% local • .xml &amp; .ple • Plus! • YouTube 🎧 • AI Personas</span>`;
+            if (state.selectedContactId) openChatPopup(state.selectedContactId);
+          } }
+        ]
+      };
+
+      bar.addEventListener("click", e => {
+        const trig = e.target.closest("[data-wlm-menu]");
+        if (!trig) return;
+        e.stopPropagation();
+        const key = trig.getAttribute("data-wlm-menu");
+        const wasActive = trig.classList.contains("active");
+        closeAllWlmPopupMenus();
+        if (wasActive) return;
+
+        trig.classList.add("active");
+        const items = (menuDefs[key] || (() => []))();
+        drop.innerHTML = "";
+        items.forEach(item => {
+          if (item.sep) {
+            const sep = document.createElement("div");
+            sep.className = "wlm-menu-sep";
+            drop.appendChild(sep);
+            return;
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wlm-menu-item";
+          btn.textContent = item.label;
+          btn.addEventListener("click", () => {
+            closeAllWlmPopupMenus();
+            item.action();
+          });
+          drop.appendChild(btn);
+        });
+        const r = trig.getBoundingClientRect();
+        drop.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - 230, r.left))) + "px";
+        drop.style.top = Math.round(r.bottom + 2) + "px";
+        drop.classList.add("open");
+      });
+    })();
+
+    // ---- AUTHENTIC RIGHT-CLICK CONTEXT MENU ON CONTACTS ----
+    (function initContactContextMenu() {
+      const scroll = document.getElementById("contactsScroll");
+      const menu = document.getElementById("contactContextMenu");
+      if (!scroll || !menu) return;
+
+      scroll.addEventListener("contextmenu", e => {
+        const row = e.target.closest(".contact-row[data-contact-id]");
+        if (!row) return;
+        e.preventDefault();
+        e.stopPropagation();
+        hideContactHoverCard();
+        closeAllWlmPopupMenus();
+
+        const cid = row.getAttribute("data-contact-id");
+        const contact = state.contacts.find(c => c.id === cid);
+        if (!contact) return;
+
+        selectContact(cid);
+        menu.innerHTML = "";
+
+        const entries = [
+          { label: tx("openChatBtn"), action: () => openChatPopup(cid) },
+          ...(contact.music ? [{ label: "🎧 YouTube: " + (contact.music.length > 40 ? contact.music.slice(0, 39) + "…" : contact.music), action: () => window.open(getYouTubeUrlForSong(contact.music), "_blank", "noopener,noreferrer") }] : []),
+          { sep: true },
+          { label: "🖼️ Change Display Picture...", action: () => openAvatarPicker(cid) },
+          ...(contact.emails.length ? [{ label: "📧 Copy E-mail (" + contact.emails[0] + ")", action: () => copyText(contact.emails[0]) }] : []),
+          { label: "🤖 Configure AI Persona...", action: () => openAiPersonaModal() },
+          { sep: true },
+          { label: "🔄 Cycle Status (Online / Busy / Away / Offline)", action: () => {
+            const order = ["online", "busy", "away", "offline"];
+            const next = order[(order.indexOf(contact.status) + 1) % order.length];
+            contact.status = next;
+            renderContactList();
+            renderTaskbarChats();
+          } }
+        ];
+
+        entries.forEach(item => {
+          if (item.sep) {
+            const sep = document.createElement("div");
+            sep.className = "wlm-menu-sep";
+            menu.appendChild(sep);
+            return;
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wlm-menu-item";
+          btn.textContent = item.label;
+          btn.addEventListener("click", () => {
+            closeAllWlmPopupMenus();
+            item.action();
+          });
+          menu.appendChild(btn);
+        });
+
+        const left = Math.max(8, Math.min(window.innerWidth - 240, e.clientX));
+        const top = Math.max(8, Math.min(window.innerHeight - 210, e.clientY));
+        menu.style.left = Math.round(left) + "px";
+        menu.style.top = Math.round(top) + "px";
+        menu.classList.add("open");
+      });
+
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".wlm-popup-menu") && !e.target.closest(".wlm8-menu-trigger") && e.target.id !== "myStatusLabel") {
+          closeAllWlmPopupMenus();
+        }
+      });
+    })();
+
+    // ---- COLLAPSIBLE DISPLAY PICTURE COLUMN (CLASSIC WLM 8.5 ▸/◂ HANDLE) ----
+    document.getElementById("btnToggleDpCol")?.addEventListener("click", e => {
+      const col = document.getElementById("chatAvatarsCol");
+      if (!col) return;
+      const collapsed = col.classList.toggle("collapsed");
+      e.currentTarget.textContent = collapsed ? "◂" : "▸";
+    });
+
+    // ---- CLASSIC ANIMATED MSN WINKS & CHAT BACKGROUNDS ----
+    const CLASSIC_MSN_WINKS = [
+      { id: "kiss",   emoji: "💋", label: "Flying Kiss" },
+      { id: "heart",  emoji: "❤️", label: "Heartbeat" },
+      { id: "rock",   emoji: "🎸", label: "Rock On!" },
+      { id: "star",   emoji: "⭐", label: "Super Star" },
+      { id: "lol",    emoji: "😂", label: "LOL Jump" },
+      { id: "zap",    emoji: "⚡", label: "Shock Zap" }
+    ];
+    let winkHideTimer = null;
+    function playChatWink(wink, appendEvent = true) {
+      const ov = document.getElementById("chatWinkOverlay");
+      const ic = document.getElementById("chatWinkIcon");
+      const cap = document.getElementById("chatWinkCaption");
+      if (ov && ic && cap) {
+        ic.textContent = wink.emoji;
+        cap.textContent = `${getResolvedMyName()} • ${wink.label}`;
+        ov.classList.remove("playing");
+        void ov.offsetWidth;
+        ov.classList.add("playing");
+        clearTimeout(winkHideTimer);
+        winkHideTimer = setTimeout(() => ov.classList.remove("playing"), 2150);
+      }
+      if (appendEvent) {
+        const contact = state.contacts.find(c => c.id === state.selectedContactId);
+        if (contact) {
+          contact.messages.push({
+            senderRaw: getResolvedMyName(),
+            senderClean: getResolvedMyName(),
+            dateTime: getNowPtDateTime(),
+            sessionId: getTodayPtDate(),
+            style: "font-style:italic;color:#2b547e;",
+            text: `✨ ${wink.emoji} sent a Wink (${wink.label})!`,
+            isNudge: false
+          });
+          applyContactStatusAndGroups(state.contacts);
+          renderContactList();
+          renderActiveChat(true);
+        }
+      }
+    }
+
+    (function initWinksAndChatBackgrounds() {
+      const winksBtn = document.getElementById("btnComposeWinks");
+      const winksPop = document.getElementById("winksPickerPopup");
+      const winksGrid = document.getElementById("winksPickerGrid");
+      const bgBtn = document.getElementById("btnChatBg");
+      const bgPop = document.getElementById("chatBgPopup");
+      const bgList = document.getElementById("chatBgList");
+      const msgArea = document.getElementById("chatMessagesArea");
+      const CHAT_BG_KEY = "msn_tgc_chat_bg_v1";
+
+      if (winksGrid) {
+        winksGrid.innerHTML = CLASSIC_MSN_WINKS.map(w => `
+          <button type="button" class="wink-pick-btn" data-wink-id="${w.id}">
+            <span class="wink-em">${w.emoji}</span>
+            <span>${escapeHtml(w.label)}</span>
+          </button>
+        `).join("");
+        winksGrid.addEventListener("click", e => {
+          const btn = e.target.closest("[data-wink-id]");
+          if (!btn) return;
+          const wink = CLASSIC_MSN_WINKS.find(w => w.id === btn.getAttribute("data-wink-id"));
+          if (wink) playChatWink(wink, true);
+          winksPop?.classList.remove("open");
+        });
+      }
+
+      function applyChatBg(bgId) {
+        const valid = ["white", "aero", "clouds", "mint", "night"];
+        const chosen = valid.includes(bgId) ? bgId : "white";
+        state.chatBg = chosen;
+        if (msgArea) {
+          if (chosen === "white") msgArea.removeAttribute("data-chat-bg");
+          else msgArea.setAttribute("data-chat-bg", chosen);
+        }
+        try { localStorage.setItem(CHAT_BG_KEY, chosen); } catch (_) {}
+      }
+      try {
+        const savedBg = localStorage.getItem(CHAT_BG_KEY);
+        if (savedBg) applyChatBg(savedBg);
+      } catch (_) {}
+
+      bgList?.addEventListener("click", e => {
+        const b = e.target.closest("[data-bg-choice]");
+        if (!b) return;
+        applyChatBg(b.getAttribute("data-bg-choice"));
+        bgPop?.classList.remove("open");
+      });
+
+      winksBtn?.addEventListener("click", e => {
+        e.stopPropagation();
+        document.getElementById("emoPickerPopup")?.classList.remove("open");
+        document.getElementById("fontPickerPopup")?.classList.remove("open");
+        bgPop?.classList.remove("open");
+        winksPop?.classList.toggle("open");
+      });
+      bgBtn?.addEventListener("click", e => {
+        e.stopPropagation();
+        document.getElementById("emoPickerPopup")?.classList.remove("open");
+        document.getElementById("fontPickerPopup")?.classList.remove("open");
+        winksPop?.classList.remove("open");
+        bgPop?.classList.toggle("open");
+      });
+      document.getElementById("closeWinksPicker")?.addEventListener("click", () => winksPop?.classList.remove("open"));
+      document.getElementById("closeChatBgPicker")?.addEventListener("click", () => bgPop?.classList.remove("open"));
+      document.addEventListener("click", e => {
+        if (winksPop && !winksPop.contains(e.target) && !winksBtn?.contains(e.target)) winksPop.classList.remove("open");
+        if (bgPop && !bgPop.contains(e.target) && !bgBtn?.contains(e.target)) bgPop.classList.remove("open");
+      });
+    })();
+
+    // ---- KEYBOARD ARROW UP/DOWN NAVIGATION ON CONTACT LIST ----
+    document.addEventListener("keydown", e => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const activeEl = document.activeElement;
+      const tag = (activeEl?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || activeEl?.isContentEditable) return;
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (!document.getElementById("wlmLoginScreen").classList.contains("hidden")) return;
+      const cw = document.getElementById("chatWindow");
+      if (cw && cw.classList.contains("popup-open") && !cw.classList.contains("minimized")) return;
+
+      const rows = Array.from(document.querySelectorAll("#contactsScroll .contact-row[data-contact-id]"));
+      if (!rows.length) return;
+      e.preventDefault();
+      const idx = rows.findIndex(r => r.getAttribute("data-contact-id") === state.selectedContactId);
+      const nextIdx = e.key === "ArrowDown"
+        ? (idx < 0 ? 0 : Math.min(rows.length - 1, idx + 1))
+        : (idx <= 0 ? 0 : idx - 1);
+      const nextId = rows[nextIdx].getAttribute("data-contact-id");
+      if (nextId) {
+        selectContact(nextId);
+        const newRow = document.querySelector(`#contactsScroll .contact-row[data-contact-id="${CSS.escape(nextId)}"]`);
+        newRow?.scrollIntoView({ block: "nearest" });
+      }
+    });
+
     // Boot
     loadDemoArchive();
     applyLanguage("en");
+    try {
+      const savedStatus = localStorage.getItem("msn_tgc_my_status_v1");
+      if (savedStatus) applyMyStatusVisual(savedStatus, false);
+      const savedPsm = localStorage.getItem(MY_PSM_KEY);
+      if (savedPsm) {
+        const psmEl = document.getElementById("myPsmBox");
+        if (psmEl) psmEl.textContent = savedPsm;
+      }
+    } catch (_) {}
     renderTaskbarChats();
     openLoginPage();
   </script>
