@@ -6642,6 +6642,12 @@
       if (plusBtnClone) plusBtnClone.textContent = "🎨 Plus! On";
       const infoStripClone = clone.querySelector("#chatInfoStrip");
       if (infoStripClone) infoStripClone.innerHTML = "<span>💬 Classic MSN / Windows Live Messenger Log Emulator (2006–2008)</span>";
+      clone.querySelectorAll("#composeColorRow .font-color-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.getAttribute("data-color") === "#003399");
+      });
+      clone.querySelectorAll("#themeSwatchGrid [data-theme-choice]").forEach(sw => {
+        sw.classList.toggle("active", sw.getAttribute("data-theme-choice") === "blue");
+      });
 
       const fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
       const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
