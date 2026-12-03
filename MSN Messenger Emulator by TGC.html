@@ -3947,9 +3947,14 @@
         syncExtraUiTranslations(state.lang);
       }
 
-      rebuildIdentitySelector();
-      renderContactList();
-      renderActiveChat();
+      if (state.isDemoArchive && typeof loadDemoArchive === "function") {
+        loadDemoArchive(state.lang, true);
+      } else {
+        rebuildIdentitySelector();
+        renderContactList();
+        renderActiveChat();
+      }
+      if (typeof renderTaskbarChats === "function") renderTaskbarChats();
     }
 
     /* =========================================================================
@@ -4720,7 +4725,9 @@
       composeColor: "#003399",
       myMusic: "",
       drafts: {},
-      chatBg: "white"
+      chatBg: "white",
+      isDemoArchive: true,
+      hasCustomUserEmail: false
     };
 
     function pad2(n) {
@@ -4876,13 +4883,624 @@
       return unique;
     }
 
-    function loadDemoArchive() {
-      const demoContacts = [
+    const DEMO_LOCALES = {
+      en: {
+        me: "Alex", meEmail: "alex_uk07@hotmail.com",
+        joana: ["★ Emily ☆", "[c=6]★ Emily ☆[/c] [c=13](L) Summer!! (L)[/c]", "emily_star07@hotmail.com", [
+          "heyyyy!! how are u?? :D did u see what happened in class today?? :O",
+          "hey emily! all good, u? :) nope missed it, tell me!",
+          "just sent you a nudge!",
+          "answer meee :P the teacher moved the exam to Friday!! (Y) (H)",
+          "awesome!! [b]best news all week[/b] ;) playing CS later?",
+          "just uploaded new pics on MySpace!! go leave a comment (L) :D"
+        ]],
+        grp1: ["Class 11B — Senior Trip (*)", "[c=5][b]Class 11B — Senior Trip[/b][/c] (*)", "class11b_2007@hotmail.com", "★ Chloe ★", "[c=13]★ Chloe ★[/c]", "chloe.uk07@hotmail.com", [
+          "guys!! we finally got the final price for the summer trip :D (Y)",
+          "how much is it? hope I still have cash left for snacks haha :P",
+          "my mom already signed my slip!! gonna be epic (L) (*)",
+          "count me in too! bringing my digital camera and MP3 player (H)",
+          "nice!! let's hand in the forms Monday at lunch break ;)",
+          "deal! whoever forgets buys ice cream for everyone :D"
+        ]],
+        ricardo: ["Ryan // LanParty", "[c=4][b]Ryan // LanParty[/b][/c]", "ryan.gamer91@hotmail.com", [
+          "bro join the server quick, we need 1 more to start the match :@",
+          "opening the game right now, 2 mins (Y)",
+          "it's de_dust2, bring your AWP skills haha (H)",
+          "hop on TeamSpeak, plugging in my mic now ;)",
+          "16-14!! insane comeback :D night bro!"
+        ]],
+        ines: ["Hannah :) ~ music is life ~", "[c=12]Hannah :)[/c] [c=10]~ music is life ~[/c]", "hannah.rock08@hotmail.com", "Hannah :)", "[c=12]Hannah :)[/c]", [
+          "hey Alex!! heard the new MCR album yet? (8) totally addicted :O",
+          "yeah!! Welcome To The Black Parade is huge (Y) got it on MP3?",
+          "yep! bringing my USB stick tomorrow with the whole playlist :)",
+          "you're the best!! thanks Hannah (H)"
+        ]],
+        diogo: ["Jake_Sk8 (H)", "[c=3][b]Jake_Sk8[/b][/c] (H)", "jake.skater89@hotmail.com", "Jake_Sk8", "[c=3][b]Jake_Sk8[/b][/c]", [
+          "yo! coming to the skatepark at 6pm today? (H)",
+          "just finishing an English essay and heading over :D",
+          "sick, finally landed a clean kickflip!! gotta see it (Y)",
+          "believe it when I see it haha ;) see ya soon!"
+        ]],
+        sofia: ["★ Chloe ★ (F)", "[c=13]★ Chloe ★[/c] (F)", "chloe.uk07@hotmail.com", "★ Chloe ★", "[c=13]★ Chloe ★[/c]", [
+          "hey Alex! sorry was away studying :$ still going to the beach Saturday?",
+          "no worries! yeah catching the 10am train with everyone :)",
+          "awesome!! I'll bring the volleyball (Y) (F)",
+          "sweet!! see you Saturday :D"
+        ]],
+        andre: ["Liam_DJ (8) Electro 2007", "[c=2]Liam_DJ[/c] [c=10](8) Electro 2007[/c]", "liam.mix07@hotmail.com", "Liam_DJ", "[c=2]Liam_DJ[/c]", [
+          "just burned the party CD on Nero for Saturday! (8)",
+          "nice! did you put Linkin Park on it too? :D",
+          "of course! 18 tracks zero skips (Y)"
+        ]],
+        marta: ["Sophie_91 (A)", "[c=6]Sophie_91[/c] (A)", "sophie.star91@hotmail.com", "Sophie_91", "[c=6]Sophie_91[/c]", [
+          "hey! do you have yesterday's Physics notes? :(",
+          "yep! sending them right now or via Hotmail :)",
+          "lifesaver!! thank you so much (A) (L)"
+        ]],
+        pedro: ["Matt_FC", "Matt_FC", "matt.utd90@hotmail.com", [
+          "are you watching the Champions League match?? what a goal!! :O",
+          "yesss!! unbelievable strike (Y)"
+        ]],
+        grp2: ["Saturday Movies — Sam & Mia", "[c=7]Saturday Movies — Sam & Mia[/c]", "sam.m88@hotmail.com", "mia.luz89@hotmail.com", "Sam_88", "[c=7]Sam_88[/c]", "Mia_89", "[c=13]Mia_89[/c]", [
+          "9:30pm showing at the mall, who's in? :D",
+          "I'm in! let's meet by the ticket booth at 9 ;)"
+        ]],
+        rui: ["Chris_Tech", "Chris_Tech", "chris.tech87@hotmail.com", [
+          "installed Messenger Plus! Live 4.50 on Windows XP yet? runs super smooth (Y) check https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Daniel_90", "daniel_90@hotmail.com"],
+        off2: ["Claire.Design", "claire.art88@hotmail.com"]
+      },
+      "pt-PT": {
+        me: "Tiago", meEmail: "tiago_pt@hotmail.com",
+        joana: ["★ Joana ☆", "[c=6]★ Joana ☆[/c] [c=13](L) Summer!! (L)[/c]", "joaninha_2007@hotmail.com", [
+          "oiiii!! tudo bem?? :D viste o que aconteceu hoje nas aulas?? :O",
+          "boas joana! tudo fixe e contigo? :) não vi nada, conta lá!",
+          "acabou de enviar um aviso!",
+          "respondeee :P o prof adiou o teste para sexta!! (Y) (H)",
+          "espetáculo!! [b]melhor notícia da semana[/b] ;) vamos jogar CS logo?",
+          "já pus as fotos novas no Hi5!! vai lá comentar (L) :D"
+        ]],
+        grp1: ["Turma 11ºB — Viagem Finalistas (*)", "[c=5][b]Turma 11ºB — Viagem Finalistas[/b][/c] (*)", "turma11b_2007@hotmail.com", "★ Sofia ★", "[c=13]★ Sofia ★[/c]", "sofia.m_pt@hotmail.com", [
+          "pessoal!! já temos o preço final para Lloret de Mar :D (Y)",
+          "quanto fica? espero que ainda sobre guito para a viagem ahah :P",
+          "eu já confirmei com a minha mãe!! vai ser épico (L) (*)",
+          "contem comigo também! levo a câmara digital e o MP4 (H)",
+          "fixe!! segunda-feira entregamos as autorizações no intervalo ;)",
+          "combinado! quem faltar paga os gelados :D"
+        ]],
+        ricardo: ["Ricardo // LanParty", "[c=4][b]Ricardo // LanParty[/b][/c]", "ricardo.gamer91@hotmail.com", [
+          "mano entra no servidor rápido, falta 1 para fechar a equipa :@",
+          "já estou a abrir o jogo, 2 minutos (Y)",
+          "é de_dust2, traz a AWP afiada ahah (H)",
+          "entra no TeamSpeak que já estou a ligar o microfone ;)",
+          "16-14!! que reviravolta brutal :D boa noite mano!"
+        ]],
+        ines: ["Inês :) ~ music is life ~", "[c=12]Inês :)[/c] [c=10]~ music is life ~[/c]", "ines.rock2008@hotmail.com", "Inês :)", "[c=12]Inês :)[/c]", [
+          "olá Tiago!! já ouviste o álbum novo dos MCR? (8) estou completamente viciada :O",
+          "sim!! a Welcome To The Black Parade é gigante (Y) tens no MP3?",
+          "tenho! amanhã levo uma pen USB com a playlist toda para ti :)",
+          "és a maior!! obrigado Inês (H)"
+        ]],
+        diogo: ["Diogo_Sk8 (H)", "[c=3][b]Diogo_Sk8[/b][/c] (H)", "diogo.skater89@hotmail.com", "Diogo_Sk8", "[c=3][b]Diogo_Sk8[/b][/c]", [
+          "boas! vais aparecer hoje no skatepark às 18h? (H)",
+          "estou só a acabar um trabalho de Português e passo lá :D",
+          "fixe, finalmente consegui sacar o kickflip certinho!! tens de ver (Y)",
+          "só acredito vendo ahah ;) até já!"
+        ]],
+        sofia: ["★ Sofia ★ (F)", "[c=13]★ Sofia ★[/c] (F)", "sofia.m_pt@hotmail.com", "★ Sofia ★", "[c=13]★ Sofia ★[/c]", [
+          "oi Tiago! desculpa estava ausente a estudar :$ sempre vamos à praia no sábado?",
+          "na boa! sim, apanhamos o comboio das 10h com o resto da malta :)",
+          "combinadíssimo!! vou levar a bola de vólei (Y) (F)",
+          "top!! até sábado :D"
+        ]],
+        andre: ["André_DJ (8) Electro 2007", "[c=2]André_DJ[/c] [c=10](8) Electro 2007[/c]", "andre.mix07@hotmail.com", "André_DJ", "[c=2]André_DJ[/c]", [
+          "já gravei o CD de música no Nero para a festa de anos! (8)",
+          "espetáculo! meteste Linkin Park e Da Weasel também? :D",
+          "claro que sim! 18 faixas sem falhas (Y)"
+        ]],
+        marta: ["Marta_91 (A)", "[c=6]Marta_91[/c] (A)", "marta.star91@hotmail.com", "Marta_91", "[c=6]Marta_91[/c]", [
+          "olá! tens os apontamentos de Física da aula de ontem? :(",
+          "tenho sim! mando-te já por aqui ou por Hotmail :)",
+          "salvas-me a vida!! obrigada (A) (L)"
+        ]],
+        pedro: ["Pedro_FCP", "Pedro_FCP", "pedro.azul90@hotmail.com", [
+          "estás a ver o jogo da Champions?? que golaço!! :O",
+          "estou!! incrível mesmo (Y)"
+        ]],
+        grp2: ["Cinema Sábado — Bruno & Ana", "[c=7]Cinema Sábado — Bruno & Ana[/c]", "bruno.m88@hotmail.com", "ana.luz89@hotmail.com", "Bruno_M88", "[c=7]Bruno_M88[/c]", "Ana_Luz", "[c=13]Ana_Luz[/c]", [
+          "sessão das 21h30 no shopping, quem alinha? :D",
+          "eu vou! encontremo-nos junto às bilheteiras às 21h ;)"
+        ]],
+        rui: ["Rui_Informática", "Rui_Informática", "rui.tech87@hotmail.com", [
+          "já instalaste o Messenger Plus! Live 4.50 no Windows XP? fica muito mais rápido (Y) vê em https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Miguel_90", "miguel_90@hotmail.com"],
+        off2: ["Catarina.Design", "catarina.art88@hotmail.com"]
+      },
+      "pt-BR": {
+        me: "Lucas", meEmail: "lucas_sp07@hotmail.com",
+        joana: ["★ Júlia ☆", "[c=6]★ Júlia ☆[/c] [c=13](L) Férias!! (L)[/c]", "juh_star07@hotmail.com", [
+          "oiiii!! td bem?? :D vc viu o que rolou hoje na aula?? :O",
+          "fala ju! td ótimo e vc? :) não vi não, conta aí!",
+          "acabou de chamar sua atenção!",
+          "respondeee :P o prof adiou a prova pra sexta!! (Y) (H)",
+          "show demais!! [b]melhor notícia da semana[/b] ;) bora um CS mais tarde?",
+          "postei fotos novas no Orkut!! passa lá pra deixar depoimento (L) :D"
+        ]],
+        grp1: ["Galera do 3ºB — Formatura (*)", "[c=5][b]Galera do 3ºB — Formatura[/b][/c] (*)", "turma3b_2007@hotmail.com", "★ Camila ★", "[c=13]★ Camila ★[/c]", "camila.br07@hotmail.com", [
+          "galera!! já saiu o valor da viagem pra Porto Seguro :D (Y)",
+          "quanto ficou? tomara que sobre grana pro rolê kkkk :P",
+          "minha mãe já liberou!! vai ser épico demais (L) (*)",
+          "tô dentro tb! vou levar a câmera digital e o MP4 (H)",
+          "beleza!! segunda entregamos as autorizações no recreio ;)",
+          "fechado! quem furar paga o açaí :D"
+        ]],
+        ricardo: ["Rafael // LanHouse", "[c=4][b]Rafael // LanHouse[/b][/c]", "rafa.gamer91@hotmail.com", [
+          "cara entra no server logo, só falta 1 pra fechar o mix :@",
+          "já tô abrindo o CS, 2 minutinhos (Y)",
+          "é de_dust2, traz a AWP calibrada kkkk (H)",
+          "entra no TeamSpeak que já tô ligando o fone ;)",
+          "16-14!! que virada insana :D boa noite mano!"
+        ]],
+        ines: ["Mari :) ~ music is life ~", "[c=12]Mari :)[/c] [c=10]~ music is life ~[/c]", "mari.rock08@hotmail.com", "Mari :)", "[c=12]Mari :)[/c]", [
+          "oi Lucas!! já ouviu o álbum novo do MCR? (8) tô viciada :O",
+          "sim!! Welcome To The Black Parade é animal (Y) tem em MP3?",
+          "tenho! amanhã levo o pen drive com a playlist toda pra vc :)",
+          "vc é demais!! valeu Mari (H)"
+        ]],
+        diogo: ["Thiago_Sk8 (H)", "[c=3][b]Thiago_Sk8[/b][/c] (H)", "thiago.sk8@hotmail.com", "Thiago_Sk8", "[c=3][b]Thiago_Sk8[/b][/c]", [
+          "e aí! vai colar na pista de skate hoje às 18h? (H)",
+          "tô só terminando um trabalho de Português e já colo lá :D",
+          "massa, finalmente acertei o kickflip limpo!! vc precisa ver (Y)",
+          "só acredito vendo kkkk ;) até já!"
+        ]],
+        sofia: ["★ Camila ★ (F)", "[c=13]★ Camila ★[/c] (F)", "camila.br07@hotmail.com", "★ Camila ★", "[c=13]★ Camila ★[/c]", [
+          "oi Lucas! malz tava ausente estudando :$ partiu praia sábado?",
+          "tranquilo! sim, bora pegar o ônibus das 10h com a galera :)",
+          "combinado!! vou levar a bola de vôlei (Y) (F)",
+          "top!! até sábado :D"
+        ]],
+        andre: ["André_DJ (8) Electro 2007", "[c=2]André_DJ[/c] [c=10](8) Electro 2007[/c]", "andre.dj07@hotmail.com", "André_DJ", "[c=2]André_DJ[/c]", [
+          "já gravei o CD no Nero pro aniversário sábado! (8)",
+          "irado! colocou Linkin Park também? :D",
+          "com certeza! 18 faixas sem travar (Y)"
+        ]],
+        marta: ["Bia_91 (A)", "[c=6]Bia_91[/c] (A)", "bia.star91@hotmail.com", "Bia_91", "[c=6]Bia_91[/c]", [
+          "oi! vc tem o resumo de Física da aula de ontem? :(",
+          "tenho sim! já te mando aqui ou por Hotmail :)",
+          "salvou minha vida!! obrigada (A) (L)"
+        ]],
+        pedro: ["Pedro_Fut", "Pedro_Fut", "pedro.gol90@hotmail.com", [
+          "tá vendo o jogo da Libertadores?? que golaço!! :O",
+          "tô sim!! absurdo demais (Y)"
+        ]],
+        grp2: ["Cinema Sábado — Bruno & Carol", "[c=7]Cinema Sábado — Bruno & Carol[/c]", "bruno.m88@hotmail.com", "carol.luz89@hotmail.com", "Bruno_M88", "[c=7]Bruno_M88[/c]", "Carol_89", "[c=13]Carol_89[/c]", [
+          "sessão das 21h30 no shopping, quem topa? :D",
+          "eu vou! a gente se encontra na bilheteria às 21h ;)"
+        ]],
+        rui: ["Felipe_Tech", "Felipe_Tech", "felipe.tech87@hotmail.com", [
+          "já instalou o Messenger Plus! Live 4.50 no Windows XP? roda lisinho (Y) olha em https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Gabriel_90", "gabriel_90@hotmail.com"],
+        off2: ["Amanda.Design", "amanda.art88@hotmail.com"]
+      },
+      es: {
+        me: "Carlos", meEmail: "carlos_es07@hotmail.com",
+        joana: ["★ Lucía ☆", "[c=6]★ Lucía ☆[/c] [c=13](L) Verano!! (L)[/c]", "lucia_2007@hotmail.com", [
+          "holaaaa!! qué tal?? :D viste lo que pasó hoy en clase?? :O",
+          "hola lucía! todo bien y tú? :) no vi nada, cuéntame!",
+          "¡te acaba de enviar un zumbido!",
+          "contestaaa :P el profe movió el examen al viernes!! (Y) (H)",
+          "genial!! [b]la mejor noticia de la semana[/b] ;) jugamos CS luego?",
+          "ya subí fotos nuevas a Tuenti!! pásate a comentar (L) :D"
+        ]],
+        grp1: ["Clase 2ºB — Viaje Fin de Curso (*)", "[c=5][b]Clase 2ºB — Viaje Fin de Curso[/b][/c] (*)", "clase2b_2007@hotmail.com", "★ Paula ★", "[c=13]★ Paula ★[/c]", "paula.es07@hotmail.com", [
+          "chicos!! ya tenemos el precio final del viaje de verano :D (Y)",
+          "cuánto sale? espero que sobre pasta para salir jaja :P",
+          "mi madre ya firmó el permiso!! va a ser épico (L) (*)",
+          "contad conmigo! llevo la cámara digital y el MP4 (H)",
+          "genial!! el lunes entregamos todo en el recreo ;)",
+          "hecho! el que falte invita a los helados :D"
+        ]],
+        ricardo: ["Javier // LanParty", "[c=4][b]Javier // LanParty[/b][/c]", "javi.gamer91@hotmail.com", [
+          "tío entra al servidor rápido, falta 1 para cerrar equipo :@",
+          "ya estoy abriendo el juego, 2 minutos (Y)",
+          "es de_dust2, saca la AWP jaja (H)",
+          "entra al TeamSpeak que ya conecto el micro ;)",
+          "16-14!! vaya remontada brutal :D buenas noches!"
+        ]],
+        ines: ["Elena :) ~ music is life ~", "[c=12]Elena :)[/c] [c=10]~ music is life ~[/c]", "elena.rock08@hotmail.com", "Elena :)", "[c=12]Elena :)[/c]", [
+          "hola Carlos!! ya escuchaste el nuevo disco de MCR? (8) estoy enganchada :O",
+          "sí!! Welcome To The Black Parade es brutal (Y) lo tienes en MP3?",
+          "sí! mañana te llevo un pendrive con toda la playlist :)",
+          "eres la mejor!! gracias Elena (H)"
+        ]],
+        diogo: ["Diego_Sk8 (H)", "[c=3][b]Diego_Sk8[/b][/c] (H)", "diego.sk8@hotmail.com", "Diego_Sk8", "[c=3][b]Diego_Sk8[/b][/c]", [
+          "ey! te pasas hoy por el skatepark a las 18h? (H)",
+          "termino un trabajo de Lengua y voy para allá :D",
+          "guay, por fin me salió el kickflip limpio!! tienes que verlo (Y)",
+          "hasta que no lo vea nada jaja ;) hasta ahora!"
+        ]],
+        sofia: ["★ Paula ★ (F)", "[c=13]★ Paula ★[/c] (F)", "paula.es07@hotmail.com", "★ Paula ★", "[c=13]★ Paula ★[/c]", [
+          "hola Carlos! perdón estaba ausente estudiando :$ vamos a la playa el sábado?",
+          "tranquila! sí, cogemos el tren de las 10h con todos :)",
+          "genial!! llevo el balón de vóley (Y) (F)",
+          "súper!! hasta el sábado :D"
+        ]],
+        andre: ["Álvaro_DJ (8) Electro 2007", "[c=2]Álvaro_DJ[/c] [c=10](8) Electro 2007[/c]", "alvaro.dj07@hotmail.com", "Álvaro_DJ", "[c=2]Álvaro_DJ[/c]", [
+          "ya grabé el CD con Nero para la fiesta del sábado! (8)",
+          "brutal! metiste Linkin Park también? :D",
+          "por supuesto! 18 temazos sin cortes (Y)"
+        ]],
+        marta: ["Marta_91 (A)", "[c=6]Marta_91[/c] (A)", "marta.es91@hotmail.com", "Marta_91", "[c=6]Marta_91[/c]", [
+          "hola! tienes los apuntes de Física de ayer? :(",
+          "sí! te los paso ahora mismo por aquí o Hotmail :)",
+          "me salvas la vida!! gracias (A) (L)"
+        ]],
+        pedro: ["Pablo_Fut", "Pablo_Fut", "pablo.gol90@hotmail.com", [
+          "estás viendo la Champions?? vaya golazo!! :O",
+          "sí!! increíble de verdad (Y)"
+        ]],
+        grp2: ["Cine Sábado — Sergio & Sara", "[c=7]Cine Sábado — Sergio & Sara[/c]", "sergio.88@hotmail.com", "sara.89@hotmail.com", "Sergio_88", "[c=7]Sergio_88[/c]", "Sara_89", "[c=13]Sara_89[/c]", [
+          "sesión de las 21:30 en el centro comercial, quién viene? :D",
+          "yo voy! nos vemos en taquilla a las 21h ;)"
+        ]],
+        rui: ["Raúl_Info", "Raúl_Info", "raul.tech87@hotmail.com", [
+          "instalaste ya Messenger Plus! Live 4.50 en Windows XP? va volando (Y) mira https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Miguel_90", "miguel.es90@hotmail.com"],
+        off2: ["Cristina.Design", "cristina.art88@hotmail.com"]
+      },
+      fr: {
+        me: "Julien", meEmail: "julien_fr07@hotmail.fr",
+        joana: ["★ Camille ☆", "[c=6]★ Camille ☆[/c] [c=13](L) Été!! (L)[/c]", "camille_2007@hotmail.fr", [
+          "coucouuu!! ça va?? :D t'as vu ce qui s'est passé en cours aujourd'hui?? :O",
+          "salut camille! super et toi? :) non j'ai raté ça, raconte!",
+          "vient de vous envoyer un wizz!",
+          "réponds :P le prof a reporté le contrôle à vendredi!! (Y) (H)",
+          "trop bien!! [b]meilleure nouvelle de la semaine[/b] ;) on fait un CS ce soir?",
+          "j'ai mis de nouvelles photos sur mon Skyblog!! viens lâcher un com (L) :D"
+        ]],
+        grp1: ["Terminale S — Voyage Scolaire (*)", "[c=5][b]Terminale S — Voyage Scolaire[/b][/c] (*)", "terms_2007@hotmail.fr", "★ Manon ★", "[c=13]★ Manon ★[/c]", "manon.fr07@hotmail.fr", [
+          "les gars!! on a enfin le prix final pour le voyage :D (Y)",
+          "combien ça coûte? j'espère qu'il me restera des sous haha :P",
+          "ma mère a déjà signé!! ça va être énorme (L) (*)",
+          "je viens aussi! je prends mon appareil photo et mon MP3 (H)",
+          "cool!! on rend les papiers lundi à la récré ;)",
+          "marché conclu! celui qui oublie paie les glaces :D"
+        ]],
+        ricardo: ["Maxime // LanParty", "[c=4][b]Maxime // LanParty[/b][/c]", "max.gamer91@hotmail.fr", [
+          "mec rejoins le serveur vite, il manque 1 joueur :@",
+          "je lance le jeu là, 2 minutes (Y)",
+          "c'est de_dust2, sors l'AWP haha (H)",
+          "viens sur TeamSpeak, je branche mon micro ;)",
+          "16-14!! quelle remontada :D bonne nuit mec!"
+        ]],
+        ines: ["Léa :) ~ music is life ~", "[c=12]Léa :)[/c] [c=10]~ music is life ~[/c]", "lea.rock08@hotmail.fr", "Léa :)", "[c=12]Léa :)[/c]", [
+          "salut Julien!! t'as écouté le nouvel album de MCR? (8) je suis accro :O",
+          "ouais!! Welcome To The Black Parade est dingue (Y) tu l'as en MP3?",
+          "oui! demain je ramène ma clé USB avec toute la playlist :)",
+          "t'es géniale!! merci Léa (H)"
+        ]],
+        diogo: ["Théo_Sk8 (H)", "[c=3][b]Théo_Sk8[/b][/c] (H)", "theo.sk8@hotmail.fr", "Théo_Sk8", "[c=3][b]Théo_Sk8[/b][/c]", [
+          "yo! tu passes au skatepark à 18h aujourd'hui? (H)",
+          "je finis un devoir de français et j'arrive :D",
+          "cool, j'ai enfin rentré mon kickflip propre!! faut que tu voies ça (Y)",
+          "je verrai ça sur place haha ;) à tout à l'heure!"
+        ]],
+        sofia: ["★ Manon ★ (F)", "[c=13]★ Manon ★[/c] (F)", "manon.fr07@hotmail.fr", "★ Manon ★", "[c=13]★ Manon ★[/c]", [
+          "salut Julien! désolée j'étais absente à réviser :$ toujours ok pour la plage samedi?",
+          "pas de souci! oui on prend le train de 10h avec tout le monde :)",
+          "génial!! j'apporte le ballon de volley (Y) (F)",
+          "top!! à samedi :D"
+        ]],
+        andre: ["Nico_DJ (8) Electro 2007", "[c=2]Nico_DJ[/c] [c=10](8) Electro 2007[/c]", "nico.dj07@hotmail.fr", "Nico_DJ", "[c=2]Nico_DJ[/c]", [
+          "j'ai gravé le CD avec Nero pour la soirée de samedi! (8)",
+          "énorme! t'as mis Linkin Park aussi? :D",
+          "bien sûr! 18 titres sans bug (Y)"
+        ]],
+        marta: ["Chloé_91 (A)", "[c=6]Chloé_91[/c] (A)", "chloe.91@hotmail.fr", "Chloé_91", "[c=6]Chloé_91[/c]", [
+          "salut! tu as les notes de Physique d'hier? :(",
+          "oui! je te les envoie tout de suite par Hotmail :)",
+          "tu me sauves la vie!! merci (A) (L)"
+        ]],
+        pedro: ["Antoine_Foot", "Antoine_Foot", "antoine.90@hotmail.fr", [
+          "tu regardes la Ligue des Champions?? quel but!! :O",
+          "ouais!! incroyable (Y)"
+        ]],
+        grp2: ["Ciné Samedi — Lucas & Sarah", "[c=7]Ciné Samedi — Lucas & Sarah[/c]", "lucas.88@hotmail.fr", "sarah.89@hotmail.fr", "Lucas_88", "[c=7]Lucas_88[/c]", "Sarah_89", "[c=13]Sarah_89[/c]", [
+          "séance de 21h30 au ciné, qui vient? :D",
+          "moi! on se retrouve devant la caisse à 21h ;)"
+        ]],
+        rui: ["Romain_Info", "Romain_Info", "romain.tech87@hotmail.fr", [
+          "t'as installé Messenger Plus! Live 4.50 sur Windows XP? c'est super fluide (Y) regarde https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Thomas_90", "thomas_90@hotmail.fr"],
+        off2: ["Claire.Design", "claire.art88@hotmail.fr"]
+      },
+      de: {
+        me: "Lukas", meEmail: "lukas_de07@hotmail.de",
+        joana: ["★ Laura ☆", "[c=6]★ Laura ☆[/c] [c=13](L) Sommer!! (L)[/c]", "laura_2007@hotmail.de", [
+          "heeey!! wie geht's?? :D hast du gesehen was heute in der Schule passiert ist?? :O",
+          "hi laura! alles gut, und dir? :) ne, erzähl mal!",
+          "hat dir gerade einen Rüttler geschickt!",
+          "antworte mal :P der Lehrer hat die Klausur auf Freitag verschoben!! (Y) (H)",
+          "genial!! [b]beste Nachricht der Woche[/b] ;) zocken wir später CS?",
+          "hab neue Fotos auf SchülerVZ hochgeladen!! schreib mal nen Kommi (L) :D"
+        ]],
+        grp1: ["Klasse 11B — Abschlussfahrt (*)", "[c=5][b]Klasse 11B — Abschlussfahrt[/b][/c] (*)", "klasse11b_2007@hotmail.de", "★ Anna ★", "[c=13]★ Anna ★[/c]", "anna.de07@hotmail.de", [
+          "Leute!! wir haben endlich den Endpreis für die Sommerfahrt :D (Y)",
+          "wie teuer? hoffentlich bleibt noch Geld übrig haha :P",
+          "meine Mama hat schon unterschrieben!! wird mega (L) (*)",
+          "bin auch dabei! nehme meine Digicam und den MP3-Player mit (H)",
+          "super!! Montag geben wir die Zettel in der Pause ab ;)",
+          "abgemacht! wer es vergisst zahlt das Eis :D"
+        ]],
+        ricardo: ["Tobias // LanParty", "[c=4][b]Tobias // LanParty[/b][/c]", "tobi.gamer91@hotmail.de", [
+          "Alter komm schnell auf den Server, es fehlt noch 1 Spieler :@",
+          "starte das Spiel gerade, 2 Minuten (Y)",
+          "es läuft de_dust2, pack die AWP aus haha (H)",
+          "komm ins TeamSpeak, schließe gerade das Headset an ;)",
+          "16-14!! krasses Comeback :D gute Nacht!"
+        ]],
+        ines: ["Lisa :) ~ music is life ~", "[c=12]Lisa :)[/c] [c=10]~ music is life ~[/c]", "lisa.rock08@hotmail.de", "Lisa :)", "[c=12]Lisa :)[/c]", [
+          "hi Lukas!! schon das neue MCR-Album gehört? (8) bin total süchtig :O",
+          "ja!! Welcome To The Black Parade ist der Hammer (Y) hast du's als MP3?",
+          "klar! bringe morgen meinen USB-Stick mit der ganzen Playlist mit :)",
+          "du bist die Beste!! danke Lisa (H)"
+        ]],
+        diogo: ["Jonas_Sk8 (H)", "[c=3][b]Jonas_Sk8[/b][/c] (H)", "jonas.sk8@hotmail.de", "Jonas_Sk8", "[c=3][b]Jonas_Sk8[/b][/c]", [
+          "yo! kommst du heute um 18 Uhr zum Skatepark? (H)",
+          "mache nur kurz Deutsch-Hausaufgaben fertig und komme rüber :D",
+          "nice, hab endlich den Kickflip sauber gestanden!! musst du sehen (Y)",
+          "glaub ich erst wenn ich's sehe haha ;) bis gleich!"
+        ]],
+        sofia: ["★ Anna ★ (F)", "[c=13]★ Anna ★[/c] (F)", "anna.de07@hotmail.de", "★ Anna ★", "[c=13]★ Anna ★[/c]", [
+          "hi Lukas! sorry war abwesend am Lernen :$ fahren wir Samstag an den See?",
+          "kein Problem! ja wir nehmen den 10-Uhr-Zug mit allen :)",
+          "super!! ich bringe den Volleyball mit (Y) (F)",
+          "cool!! bis Samstag :D"
+        ]],
+        andre: ["Felix_DJ (8) Electro 2007", "[c=2]Felix_DJ[/c] [c=10](8) Electro 2007[/c]", "felix.dj07@hotmail.de", "Felix_DJ", "[c=2]Felix_DJ[/c]", [
+          "hab gerade die Party-CD mit Nero für Samstag gebrannt! (8)",
+          "stark! ist Linkin Park auch drauf? :D",
+          "na klar! 18 Tracks ohne Aussetzer (Y)"
+        ]],
+        marta: ["Julia_91 (A)", "[c=6]Julia_91[/c] (A)", "julia.91@hotmail.de", "Julia_91", "[c=6]Julia_91[/c]", [
+          "hey! hast du die Physik-Mitschriften von gestern? :(",
+          "ja! schick ich dir gleich per Hotmail :)",
+          "du rettest mich!! danke (A) (L)"
+        ]],
+        pedro: ["Max_FCB", "Max_FCB", "max.fcb90@hotmail.de", [
+          "schaust du Champions League?? was für ein Tor!! :O",
+          "jaaa!! unfassbarer Treffer (Y)"
+        ]],
+        grp2: ["Kino Samstag — Tim & Lena", "[c=7]Kino Samstag — Tim & Lena[/c]", "tim.88@hotmail.de", "lena.89@hotmail.de", "Tim_88", "[c=7]Tim_88[/c]", "Lena_89", "[c=13]Lena_89[/c]", [
+          "21:30 Vorstellung im Kino, wer ist dabei? :D",
+          "ich komme! treffen wir uns um 21 Uhr an der Kasse ;)"
+        ]],
+        rui: ["Jan_Tech", "Jan_Tech", "jan.tech87@hotmail.de", [
+          "hast du Messenger Plus! Live 4.50 unter Windows XP schon drauf? läuft top (Y) schau auf https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Kevin_90", "kevin_90@hotmail.de"],
+        off2: ["Nina.Design", "nina.art88@hotmail.de"]
+      },
+      it: {
+        me: "Marco", meEmail: "marco_it07@hotmail.it",
+        joana: ["★ Giulia ☆", "[c=6]★ Giulia ☆[/c] [c=13](L) Estate!! (L)[/c]", "giulia_2007@hotmail.it", [
+          "ciaooo!! come stai?? :D hai visto cos'è successo oggi a scuola?? :O",
+          "ciao giulia! tutto bene e tu? :) no, racconta!",
+          "ti ha appena inviato un trillo!",
+          "rispondiii :P il prof ha spostato la verifica a venerdì!! (Y) (H)",
+          "grande!! [b]miglior notizia della settimana[/b] ;) giochiamo a CS stasera?",
+          "ho caricato nuove foto su MySpace!! passa a commentare (L) :D"
+        ]],
+        grp1: ["Classe 4B — Gita Scolastica (*)", "[c=5][b]Classe 4B — Gita Scolastica[/b][/c] (*)", "classe4b_2007@hotmail.it", "★ Sara ★", "[c=13]★ Sara ★[/c]", "sara.it07@hotmail.it", [
+          "ragazzi!! abbiamo finalmente il prezzo della gita :D (Y)",
+          "quanto costa? speriamo restino soldi per uscire ahah :P",
+          "mia madre ha già firmato!! sarà epico (L) (*)",
+          "ci sono anch'io! porto la fotocamera digitale e l'MP3 (H)",
+          "perfetto!! lunedì consegniamo tutto all'intervallo ;)",
+          "affare fatto! chi manca offre il gelato :D"
+        ]],
+        ricardo: ["Luca // LanParty", "[c=4][b]Luca // LanParty[/b][/c]", "luca.gamer91@hotmail.it", [
+          "bro entra nel server subito, manca 1 per iniziare :@",
+          "sto aprendo il gioco, 2 minuti (Y)",
+          "è de_dust2, tira fuori l'AWP ahah (H)",
+          "entra su TeamSpeak che collego il microfono ;)",
+          "16-14!! che rimonta pazzesca :D buona notte!"
+        ]],
+        ines: ["Chiara :) ~ music is life ~", "[c=12]Chiara :)[/c] [c=10]~ music is life ~[/c]", "chiara.rock08@hotmail.it", "Chiara :)", "[c=12]Chiara :)[/c]", [
+          "ciao Marco!! hai sentito il nuovo album dei MCR? (8) lo ascolto in loop :O",
+          "sì!! Welcome To The Black Parade è assurda (Y) ce l'hai in MP3?",
+          "sì! domani ti porto la chiavetta USB con tutta la playlist :)",
+          "sei la migliore!! grazie Chiara (H)"
+        ]],
+        diogo: ["Ale_Sk8 (H)", "[c=3][b]Ale_Sk8[/b][/c] (H)", "ale.sk8@hotmail.it", "Ale_Sk8", "[c=3][b]Ale_Sk8[/b][/c]", [
+          "ehi! passi allo skatepark alle 18 oggi? (H)",
+          "finisco un tema d'italiano e arrivo :D",
+          "figo, ho finalmente chiuso il kickflip pulito!! devi vederlo (Y)",
+          "ci credo solo se lo vedo ahah ;) a tra poco!"
+        ]],
+        sofia: ["★ Sara ★ (F)", "[c=13]★ Sara ★[/c] (F)", "sara.it07@hotmail.it", "★ Sara ★", "[c=13]★ Sara ★[/c]", [
+          "ciao Marco! scusa ero assente a studiare :$ andiamo al mare sabato?",
+          "tranquilla! sì prendiamo il treno delle 10 con gli altri :)",
+          "perfetto!! porto il pallone da volley (Y) (F)",
+          "top!! a sabato :D"
+        ]],
+        andre: ["Matteo_DJ (8) Electro 2007", "[c=2]Matteo_DJ[/c] [c=10](8) Electro 2007[/c]", "matteo.dj07@hotmail.it", "Matteo_DJ", "[c=2]Matteo_DJ[/c]", [
+          "ho masterizzato il CD con Nero per la festa di sabato! (8)",
+          "grande! hai messo anche i Linkin Park? :D",
+          "ovvio! 18 tracce perfette (Y)"
+        ]],
+        marta: ["Elena_91 (A)", "[c=6]Elena_91[/c] (A)", "elena.91@hotmail.it", "Elena_91", "[c=6]Elena_91[/c]", [
+          "ciao! hai gli appunti di Fisica di ieri? :(",
+          "sì! te li mando subito su Hotmail :)",
+          "mi salvi la vita!! grazie (A) (L)"
+        ]],
+        pedro: ["Davide_Goal", "Davide_Goal", "davide.90@hotmail.it", [
+          "stai guardando la Champions?? che golazo!! :O",
+          "sì!! pazzesco davvero (Y)"
+        ]],
+        grp2: ["Cinema Sabato — Simone & Vale", "[c=7]Cinema Sabato — Simone & Vale[/c]", "simone.88@hotmail.it", "vale.89@hotmail.it", "Simone_88", "[c=7]Simone_88[/c]", "Vale_89", "[c=13]Vale_89[/c]", [
+          "spettacolo delle 21:30 al cinema, chi viene? :D",
+          "io ci sono! ci vediamo alle casse alle 21 ;)"
+        ]],
+        rui: ["Andrea_Tech", "Andrea_Tech", "andrea.tech87@hotmail.it", [
+          "hai già messo Messenger Plus! Live 4.50 su Windows XP? va benissimo (Y) guarda https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Federico_90", "federico_90@hotmail.it"],
+        off2: ["Martina.Design", "martina.art88@hotmail.it"]
+      },
+      pl: {
+        me: "Kuba", meEmail: "kuba_pl07@hotmail.com",
+        joana: ["★ Kasia ☆", "[c=6]★ Kasia ☆[/c] [c=13](L) Wakacje!! (L)[/c]", "kasia_2007@hotmail.com", [
+          "hejkaaa!! co tam?? :D widziałeś co się dziś stało w szkole?? :O",
+          "hej kasia! spoko a u ciebie? :) nie widziałem, mów!",
+          "właśnie wysłał(a) Ci alarm!",
+          "odpisz :P nauczyciel przełożył sprawdzian na piątek!! (Y) (H)",
+          "super!! [b]najlepsza wiadomość tygodnia[/b] ;) gramy wieczorem w CS?",
+          "wrzuciłam nowe fotki na Naszą Klasę!! wpadnij skomentować (L) :D"
+        ]],
+        grp1: ["Klasa 2B — Wycieczka (*)", "[c=5][b]Klasa 2B — Wycieczka[/b][/c] (*)", "klasa2b_2007@hotmail.com", "★ Ola ★", "[c=13]★ Ola ★[/c]", "ola.pl07@hotmail.com", [
+          "ekipa!! mamy wreszcie cenę wycieczki szkolnej :D (Y)",
+          "ile wychodzi? mam nadzieję że coś zostanie haha :P",
+          "moja mama już podpisała zgodę!! będzie epicko (L) (*)",
+          "ja też jadę! biorę cyfrówkę i odtwarzacz MP3 (H)",
+          "super!! w poniedziałek oddajemy zgody na przerwie ;)",
+          "zgoda! kto zapomni stawia lody :D"
+        ]],
+        ricardo: ["Michał // LanParty", "[c=4][b]Michał // LanParty[/b][/c]", "michal.gamer91@hotmail.com", [
+          "ziomek wbijaj szybko na serwer, brakuje 1 osoby :@",
+          "już odpalam grę, 2 minutki (Y)",
+          "gramy de_dust2, szykuj AWP haha (H)",
+          "wbijaj na TeamSpeak, podłączam mikrofon ;)",
+          "16-14!! co za powrót :D dobranoc!"
+        ]],
+        ines: ["Ania :) ~ music is life ~", "[c=12]Ania :)[/c] [c=10]~ music is life ~[/c]", "ania.rock08@hotmail.com", "Ania :)", "[c=12]Ania :)[/c]", [
+          "hej Kuba!! słyszałeś nową płytę MCR? (8) słucham w kółko :O",
+          "tak!! Welcome To The Black Parade wymiata (Y) masz w MP3?",
+          "mam! jutro przyniosę pendrive'a z całą playlistą :)",
+          "jesteś najlepsza!! dzięki Ania (H)"
+        ]],
+        diogo: ["Tomek_Sk8 (H)", "[c=3][b]Tomek_Sk8[/b][/c] (H)", "tomek.sk8@hotmail.com", "Tomek_Sk8", "[c=3][b]Tomek_Sk8[/b][/c]", [
+          "siema! wpadasz dziś na skatepark o 18? (H)",
+          "kończę tylko wypracowanie z polskiego i lecę :D",
+          "git, w końcu skleiłem czystego kickflipa!! musisz zobaczyć (Y)",
+          "uwierzę jak zobaczę haha ;) do zobaczenia!"
+        ]],
+        sofia: ["★ Ola ★ (F)", "[c=13]★ Ola ★[/c] (F)", "ola.pl07@hotmail.com", "★ Ola ★", "[c=13]★ Ola ★[/c]", [
+          "hej Kuba! sorki byłam zaraz wracam bo się uczyłam :$ jedziemy nad wodę w sobotę?",
+          "spoko! tak, łapiemy pociąg o 10 z resztą ekipy :)",
+          "super!! wezmę piłkę do siatkówki (Y) (F)",
+          "ekstra!! do soboty :D"
+        ]],
+        andre: ["Piotr_DJ (8) Electro 2007", "[c=2]Piotr_DJ[/c] [c=10](8) Electro 2007[/c]", "piotr.dj07@hotmail.com", "Piotr_DJ", "[c=2]Piotr_DJ[/c]", [
+          "nagrałem już płytę w Nero na sobotnią imprezę! (8)",
+          "sztos! wrzuciłeś też Linkin Park? :D",
+          "wiadomo! 18 kawałków bez ściny (Y)"
+        ]],
+        marta: ["Marta_91 (A)", "[c=6]Marta_91[/c] (A)", "marta.pl91@hotmail.com", "Marta_91", "[c=6]Marta_91[/c]", [
+          "hej! masz może notatki z fizyki z wczoraj? :(",
+          "mam! wysyłam Ci zaraz na Hotmaila :)",
+          "ratujesz mi życie!! dzięki (A) (L)"
+        ]],
+        pedro: ["Paweł_Gol", "Paweł_Gol", "pawel.90@hotmail.com", [
+          "oglądasz Ligę Mistrzów?? ale bramka!! :O",
+          "tak!! niesamowity strzał (Y)"
+        ]],
+        grp2: ["Kino Sobota — Marek & Zosia", "[c=7]Kino Sobota — Marek & Zosia[/c]", "marek.88@hotmail.com", "zosia.89@hotmail.com", "Marek_88", "[c=7]Marek_88[/c]", "Zosia_89", "[c=13]Zosia_89[/c]", [
+          "seans o 21:30 w kinie, kto idzie? :D",
+          "ja idę! spotkajmy się przy kasach o 21 ;)"
+        ]],
+        rui: ["Kamil_Tech", "Kamil_Tech", "kamil.tech87@hotmail.com", [
+          "masz już Messenger Plus! Live 4.50 na Windows XP? śmiga idealnie (Y) zobacz https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Bartek_90", "bartek_90@hotmail.com"],
+        off2: ["Karolina.Design", "karolina.art88@hotmail.com"]
+      },
+      nl: {
+        me: "Bram", meEmail: "bram_nl07@hotmail.com",
+        joana: ["★ Sanne ☆", "[c=6]★ Sanne ☆[/c] [c=13](L) Zomer!! (L)[/c]", "sanne_2007@hotmail.com", [
+          "heyyy!! alles goed?? :D zag je wat er vandaag in de klas gebeurde?? :O",
+          "hey sanne! goed hoor en met jou? :) nee gemist, vertel!",
+          "heeft zojuist een buzzer gestuurd!",
+          "reageer dan :P de docent heeft de toets naar vrijdag verplaatst!! (Y) (H)",
+          "vet!! [b]beste nieuws van de week[/b] ;) straks CS spelen?",
+          "nieuwe foto's op Hyves gezet!! kom ff krabbelen (L) :D"
+        ]],
+        grp1: ["Klas 5B — Werkweek (*)", "[c=5][b]Klas 5B — Werkweek[/b][/c] (*)", "klas5b_2007@hotmail.com", "★ Lotte ★", "[c=13]★ Lotte ★[/c]", "lotte.nl07@hotmail.com", [
+          "jongens!! we hebben eindelijk de prijs voor de zomerreis :D (Y)",
+          "hoe duur? hoop dat ik nog geld overhoud haha :P",
+          "mijn moeder heeft al getekend!! wordt episch (L) (*)",
+          "ik ga ook mee! neem mn digitale camera en MP3-speler mee (H)",
+          "top!! maandag leveren we alles in de pauze in ;)",
+          "afgesproken! wie het vergeet trakteert op ijs :D"
+        ]],
+        ricardo: ["Daan // LanParty", "[c=4][b]Daan // LanParty[/b][/c]", "daan.gamer91@hotmail.com", [
+          "gast kom snel op de server, nog 1 speler nodig :@",
+          "ik start de game al op, 2 minuutjes (Y)",
+          "het is de_dust2, pak je AWP erbij haha (H)",
+          "kom op TeamSpeak, sluit mn microfoon nu aan ;)",
+          "16-14!! zieke comeback :D welterusten!"
+        ]],
+        ines: ["Lisa :) ~ music is life ~", "[c=12]Lisa :)[/c] [c=10]~ music is life ~[/c]", "lisa.rock08@hotmail.com", "Lisa :)", "[c=12]Lisa :)[/c]", [
+          "hey Bram!! het nieuwe MCR-album al gehoord? (8) helemaal verslaafd :O",
+          "ja!! Welcome To The Black Parade is geniaal (Y) heb je hem op MP3?",
+          "jep! neem morgen mn USB-stick mee met de hele playlist :)",
+          "je bent de beste!! bedankt Lisa (H)"
+        ]],
+        diogo: ["Lars_Sk8 (H)", "[c=3][b]Lars_Sk8[/b][/c] (H)", "lars.sk8@hotmail.com", "Lars_Sk8", "[c=3][b]Lars_Sk8[/b][/c]", [
+          "yo! kom je vandaag om 18u naar het skatepark? (H)",
+          "maak ff een verslag voor Nederlands af en kom eraan :D",
+          "nice, eindelijk een strakke kickflip geland!! moet je zien (Y)",
+          "eerst zien dan geloven haha ;) tot zo!"
+        ]],
+        sofia: ["★ Lotte ★ (F)", "[c=13]★ Lotte ★[/c] (F)", "lotte.nl07@hotmail.com", "★ Lotte ★", "[c=13]★ Lotte ★[/c]", [
+          "hey Bram! sorry was afwezig aan het leren :$ gaan we zaterdag naar het strand?",
+          "geen probleem! ja we pakken de trein van 10u met de rest :)",
+          "gezellig!! ik neem de volleybal mee (Y) (F)",
+          "top!! tot zaterdag :D"
+        ]],
+        andre: ["Joris_DJ (8) Electro 2007", "[c=2]Joris_DJ[/c] [c=10](8) Electro 2007[/c]", "joris.dj07@hotmail.com", "Joris_DJ", "[c=2]Joris_DJ[/c]", [
+          "net de feest-CD gebrand met Nero voor zaterdag! (8)",
+          "vet! staat Linkin Park er ook op? :D",
+          "tuurlijk! 18 nummers zonder hapering (Y)"
+        ]],
+        marta: ["Emma_91 (A)", "[c=6]Emma_91[/c] (A)", "emma.nl91@hotmail.com", "Emma_91", "[c=6]Emma_91[/c]", [
+          "hey! heb jij de aantekeningen van Natuurkunde van gisteren? :(",
+          "ja hoor! ik stuur ze zo via Hotmail :)",
+          "je redt me!! dankjewel (A) (L)"
+        ]],
+        pedro: ["Stijn_FC", "Stijn_FC", "stijn.90@hotmail.com", [
+          "kijk je Champions League?? wat een wereldgoal!! :O",
+          "jaaa!! echt ongelooflijk (Y)"
+        ]],
+        grp2: ["Bios Zaterdag — Thijs & Eva", "[c=7]Bios Zaterdag — Thijs & Eva[/c]", "thijs.88@hotmail.com", "eva.89@hotmail.com", "Thijs_88", "[c=7]Thijs_88[/c]", "Eva_89", "[c=13]Eva_89[/c]", [
+          "voorstelling van 21:30 in de bios, wie gaat mee? :D",
+          "ik ga mee! om 21u bij de kassa afspreken ;)"
+        ]],
+        rui: ["Kevin_Tech", "Kevin_Tech", "kevin.tech87@hotmail.com", [
+          "heb je Messenger Plus! Live 4.50 op Windows XP al? draait superlekker (Y) kijk op https://github.com/maxiumusextremis"
+        ]],
+        off1: ["Ruben_90", "ruben_90@hotmail.com"],
+        off2: ["Anouk.Design", "anouk.art88@hotmail.com"]
+      }
+    };
+
+    function buildDemoContactsForLang(langCode) {
+      const L = DEMO_LOCALES[langCode] || DEMO_LOCALES.en;
+      const meRaw = `[c=12]${L.me}[/c]`;
+      const meClean = L.me;
+      const meEm = L.meEmail;
+
+      return [
         {
           id: "c_joana",
-          displayNameRaw: "[c=6]★ Joana ☆[/c] [c=13](L) Summer!! (L)[/c]",
-          displayNameClean: "★ Joana ☆ (L) Summer!! (L)",
-          emails: ["joaninha_2007@hotmail.com"],
+          displayNameRaw: L.joana[1],
+          displayNameClean: stripPlusTags(L.joana[1]),
+          emails: [L.joana[2]],
           status: "online",
           groupKey: "Favoritos",
           music: "Evanescence - Bring Me To Life",
@@ -4890,19 +5508,19 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "14/07/2007 21:14:03", sessionId: "14/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: "oiiii!! tudo bem?? :D viste o que aconteceu hoje nas aulas?? :O", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "14/07/2007 21:14:48", sessionId: "14/07/2007", style: "color:#003399;", text: "boas joana! tudo fixe e contigo? :) não vi nada, conta lá!", isNudge: false },
-            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "14/07/2007 21:15:30", sessionId: "14/07/2007", style: "color:#800080;", text: "acabou de enviar um aviso!", isNudge: true },
-            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "14/07/2007 21:15:35", sessionId: "14/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: "respondeee :P o prof adiou o teste para sexta!! (Y) (H)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "14/07/2007 21:16:12", sessionId: "14/07/2007", style: "color:#003399;", text: "espetáculo!! [b]melhor notícia da semana[/b] ;) vamos jogar CS logo?", isNudge: false },
-            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "15/07/2007 16:40:22", sessionId: "15/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: "já pus as fotos novas no Hi5!! vai lá comentar (L) :D", isNudge: false }
+            { senderRaw: `[c=6]${L.joana[0]}[/c]`, senderClean: L.joana[0], senderEmail: L.joana[2], dateTime: "14/07/2007 21:14:03", sessionId: "14/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: L.joana[3][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "14/07/2007 21:14:48", sessionId: "14/07/2007", style: "color:#003399;", text: L.joana[3][1], isNudge: false },
+            { senderRaw: `[c=6]${L.joana[0]}[/c]`, senderClean: L.joana[0], senderEmail: L.joana[2], dateTime: "14/07/2007 21:15:30", sessionId: "14/07/2007", style: "color:#800080;", text: L.joana[3][2], isNudge: true },
+            { senderRaw: `[c=6]${L.joana[0]}[/c]`, senderClean: L.joana[0], senderEmail: L.joana[2], dateTime: "14/07/2007 21:15:35", sessionId: "14/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: L.joana[3][3], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "14/07/2007 21:16:12", sessionId: "14/07/2007", style: "color:#003399;", text: L.joana[3][4], isNudge: false },
+            { senderRaw: `[c=6]${L.joana[0]}[/c]`, senderClean: L.joana[0], senderEmail: L.joana[2], dateTime: "15/07/2007 16:40:22", sessionId: "15/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: L.joana[3][5], isNudge: false }
           ]
         },
         {
           id: "c_grupo_turma",
-          displayNameRaw: "[c=5][b]Turma 11ºB — Viagem Finalistas[/b][/c] (*)",
-          displayNameClean: "Turma 11ºB — Viagem Finalistas (*)",
-          emails: ["turma11b_2007@hotmail.com", "joaninha_2007@hotmail.com", "ricardo.gamer91@hotmail.com", "sofia.m_pt@hotmail.com"],
+          displayNameRaw: L.grp1[1],
+          displayNameClean: L.grp1[0],
+          emails: [L.grp1[2], L.joana[2], L.ricardo[2], L.grp1[5]],
           status: "online",
           groupKey: "Favoritos",
           music: "",
@@ -4910,19 +5528,19 @@
           isPlus: true,
           isGroupChat: true,
           messages: [
-            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "22/03/2008 20:05:11", sessionId: "22/03/2008", style: "color:#ad1457;", text: "pessoal!! já temos o preço final para Lloret de Mar :D (Y)", isNudge: false },
-            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "22/03/2008 20:06:04", sessionId: "22/03/2008", style: "color:#b71c1c;font-weight:bold;", text: "quanto fica? espero que ainda sobre guito para a viagem ahah :P", isNudge: false },
-            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "22/03/2008 20:06:49", sessionId: "22/03/2008", style: "color:#800080;font-family:Comic Sans MS;", text: "eu já confirmei com a minha mãe!! vai ser épico (L) (*)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "22/03/2008 20:07:30", sessionId: "22/03/2008", style: "color:#003399;", text: "contem comigo também! levo a câmara digital e o MP4 (H)", isNudge: false },
-            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "22/03/2008 20:08:15", sessionId: "22/03/2008", style: "color:#ad1457;", text: "fixe!! segunda-feira entregamos as autorizações no intervalo ;)", isNudge: false },
-            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "22/03/2008 20:09:02", sessionId: "22/03/2008", style: "color:#b71c1c;", text: "combinado! quem faltar paga os gelados :D", isNudge: false }
+            { senderRaw: L.grp1[4], senderClean: L.grp1[3], senderEmail: L.grp1[5], dateTime: "22/03/2008 20:05:11", sessionId: "22/03/2008", style: "color:#ad1457;", text: L.grp1[6][0], isNudge: false },
+            { senderRaw: L.ricardo[1], senderClean: L.ricardo[0], senderEmail: L.ricardo[2], dateTime: "22/03/2008 20:06:04", sessionId: "22/03/2008", style: "color:#b71c1c;font-weight:bold;", text: L.grp1[6][1], isNudge: false },
+            { senderRaw: `[c=6]${L.joana[0]}[/c]`, senderClean: L.joana[0], senderEmail: L.joana[2], dateTime: "22/03/2008 20:06:49", sessionId: "22/03/2008", style: "color:#800080;font-family:Comic Sans MS;", text: L.grp1[6][2], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "22/03/2008 20:07:30", sessionId: "22/03/2008", style: "color:#003399;", text: L.grp1[6][3], isNudge: false },
+            { senderRaw: L.grp1[4], senderClean: L.grp1[3], senderEmail: L.grp1[5], dateTime: "22/03/2008 20:08:15", sessionId: "22/03/2008", style: "color:#ad1457;", text: L.grp1[6][4], isNudge: false },
+            { senderRaw: L.ricardo[1], senderClean: L.ricardo[0], senderEmail: L.ricardo[2], dateTime: "22/03/2008 20:09:02", sessionId: "22/03/2008", style: "color:#b71c1c;", text: L.grp1[6][5], isNudge: false }
           ]
         },
         {
           id: "c_ricardo",
-          displayNameRaw: "[c=4][b]Ricardo // LanParty[/b][/c]",
-          displayNameClean: "Ricardo // LanParty",
-          emails: ["ricardo.gamer91@hotmail.com"],
+          displayNameRaw: L.ricardo[1],
+          displayNameClean: L.ricardo[0],
+          emails: [L.ricardo[2]],
           status: "online",
           groupKey: "Favoritos",
           music: "Linkin Park - In The End",
@@ -4930,18 +5548,18 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "18/08/2007 23:02:11", sessionId: "18/08/2007", style: "color:#b71c1c;font-weight:bold;", text: "mano entra no servidor rápido, falta 1 para fechar a equipa :@", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "18/08/2007 23:02:55", sessionId: "18/08/2007", style: "color:#003399;", text: "já estou a abrir o jogo, 2 minutos (Y)", isNudge: false },
-            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "18/08/2007 23:03:20", sessionId: "18/08/2007", style: "color:#b71c1c;", text: "é de_dust2, traz a AWP afiada ahah (H)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "18/08/2007 23:04:08", sessionId: "18/08/2007", style: "color:#003399;", text: "entra no TeamSpeak que já estou a ligar o microfone ;)", isNudge: false },
-            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "19/08/2007 01:42:19", sessionId: "19/08/2007", style: "color:#b71c1c;font-weight:bold;", text: "16-14!! que reviravolta brutal :D boa noite mano!", isNudge: false }
+            { senderRaw: L.ricardo[1], senderClean: L.ricardo[0], senderEmail: L.ricardo[2], dateTime: "18/08/2007 23:02:11", sessionId: "18/08/2007", style: "color:#b71c1c;font-weight:bold;", text: L.ricardo[3][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "18/08/2007 23:02:55", sessionId: "18/08/2007", style: "color:#003399;", text: L.ricardo[3][1], isNudge: false },
+            { senderRaw: L.ricardo[1], senderClean: L.ricardo[0], senderEmail: L.ricardo[2], dateTime: "18/08/2007 23:03:20", sessionId: "18/08/2007", style: "color:#b71c1c;", text: L.ricardo[3][2], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "18/08/2007 23:04:08", sessionId: "18/08/2007", style: "color:#003399;", text: L.ricardo[3][3], isNudge: false },
+            { senderRaw: L.ricardo[1], senderClean: L.ricardo[0], senderEmail: L.ricardo[2], dateTime: "19/08/2007 01:42:19", sessionId: "19/08/2007", style: "color:#b71c1c;font-weight:bold;", text: L.ricardo[3][4], isNudge: false }
           ]
         },
         {
           id: "c_ines",
-          displayNameRaw: "[c=12]Inês :)[/c] [c=10]~ music is life ~[/c]",
-          displayNameClean: "Inês :) ~ music is life ~",
-          emails: ["ines.rock2008@hotmail.com"],
+          displayNameRaw: L.ines[1],
+          displayNameClean: L.ines[0],
+          emails: [L.ines[2]],
           status: "online",
           groupKey: "Favoritos",
           music: "My Chemical Romance - Welcome To The Black Parade",
@@ -4949,17 +5567,17 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=12]Inês :)[/c]", senderClean: "Inês :)", senderEmail: "ines.rock2008@hotmail.com", dateTime: "04/11/2007 18:22:10", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: "olá Tiago!! já ouviste o álbum novo dos MCR? (8) estou completamente viciada :O", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "04/11/2007 18:23:02", sessionId: "04/11/2007", style: "color:#003399;", text: "sim!! a Welcome To The Black Parade é gigante (Y) tens no MP3?", isNudge: false },
-            { senderRaw: "[c=12]Inês :)[/c]", senderClean: "Inês :)", senderEmail: "ines.rock2008@hotmail.com", dateTime: "04/11/2007 18:24:15", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: "tenho! amanhã levo uma pen USB com a playlist toda para ti :)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "04/11/2007 18:25:01", sessionId: "04/11/2007", style: "color:#003399;", text: "és a maior!! obrigado Inês (H)", isNudge: false }
+            { senderRaw: L.ines[4], senderClean: L.ines[3], senderEmail: L.ines[2], dateTime: "04/11/2007 18:22:10", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: L.ines[5][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "04/11/2007 18:23:02", sessionId: "04/11/2007", style: "color:#003399;", text: L.ines[5][1], isNudge: false },
+            { senderRaw: L.ines[4], senderClean: L.ines[3], senderEmail: L.ines[2], dateTime: "04/11/2007 18:24:15", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: L.ines[5][2], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "04/11/2007 18:25:01", sessionId: "04/11/2007", style: "color:#003399;", text: L.ines[5][3], isNudge: false }
           ]
         },
         {
           id: "c_diogo",
-          displayNameRaw: "[c=3][b]Diogo_Sk8[/b][/c] (H)",
-          displayNameClean: "Diogo_Sk8 (H)",
-          emails: ["diogo.skater89@hotmail.com"],
+          displayNameRaw: L.diogo[1],
+          displayNameClean: L.diogo[0],
+          emails: [L.diogo[2]],
           status: "busy",
           groupKey: "Favoritos",
           music: "blink-182 - I Miss You",
@@ -4967,17 +5585,17 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=3][b]Diogo_Sk8[/b][/c]", senderClean: "Diogo_Sk8", senderEmail: "diogo.skater89@hotmail.com", dateTime: "12/05/2007 17:10:44", sessionId: "12/05/2007", style: "color:#1b5e20;", text: "boas! vais aparecer hoje no skatepark às 18h? (H)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "12/05/2007 17:12:09", sessionId: "12/05/2007", style: "color:#003399;", text: "estou só a acabar um trabalho de Português e passo lá :D", isNudge: false },
-            { senderRaw: "[c=3][b]Diogo_Sk8[/b][/c]", senderClean: "Diogo_Sk8", senderEmail: "diogo.skater89@hotmail.com", dateTime: "12/05/2007 17:13:01", sessionId: "12/05/2007", style: "color:#1b5e20;", text: "fixe, finalmente consegui sacar o kickflip certinho!! tens de ver (Y)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "12/05/2007 17:13:45", sessionId: "12/05/2007", style: "color:#003399;", text: "só acredito vendo ahah ;) até já!", isNudge: false }
+            { senderRaw: L.diogo[4], senderClean: L.diogo[3], senderEmail: L.diogo[2], dateTime: "12/05/2007 17:10:44", sessionId: "12/05/2007", style: "color:#1b5e20;", text: L.diogo[5][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "12/05/2007 17:12:09", sessionId: "12/05/2007", style: "color:#003399;", text: L.diogo[5][1], isNudge: false },
+            { senderRaw: L.diogo[4], senderClean: L.diogo[3], senderEmail: L.diogo[2], dateTime: "12/05/2007 17:13:01", sessionId: "12/05/2007", style: "color:#1b5e20;", text: L.diogo[5][2], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "12/05/2007 17:13:45", sessionId: "12/05/2007", style: "color:#003399;", text: L.diogo[5][3], isNudge: false }
           ]
         },
         {
           id: "c_sofia",
-          displayNameRaw: "[c=13]★ Sofia ★[/c] (F)",
-          displayNameClean: "★ Sofia ★ (F)",
-          emails: ["sofia.m_pt@hotmail.com"],
+          displayNameRaw: L.sofia[1],
+          displayNameClean: L.sofia[0],
+          emails: [L.sofia[2]],
           status: "away",
           groupKey: "Favoritos",
           music: "Avril Lavigne - Complicated",
@@ -4985,17 +5603,17 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "29/06/2007 15:30:12", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: "oi Tiago! desculpa estava ausente a estudar :$ sempre vamos à praia no sábado?", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "29/06/2007 15:33:40", sessionId: "29/06/2007", style: "color:#003399;", text: "na boa! sim, apanhamos o comboio das 10h com o resto da malta :)", isNudge: false },
-            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "29/06/2007 15:34:18", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: "combinadíssimo!! vou levar a bola de vólei (Y) (F)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "29/06/2007 15:35:05", sessionId: "29/06/2007", style: "color:#003399;", text: "top!! até sábado :D", isNudge: false }
+            { senderRaw: L.sofia[4], senderClean: L.sofia[3], senderEmail: L.sofia[2], dateTime: "29/06/2007 15:30:12", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: L.sofia[5][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "29/06/2007 15:33:40", sessionId: "29/06/2007", style: "color:#003399;", text: L.sofia[5][1], isNudge: false },
+            { senderRaw: L.sofia[4], senderClean: L.sofia[3], senderEmail: L.sofia[2], dateTime: "29/06/2007 15:34:18", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: L.sofia[5][2], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "29/06/2007 15:35:05", sessionId: "29/06/2007", style: "color:#003399;", text: L.sofia[5][3], isNudge: false }
           ]
         },
         {
           id: "c_andre_dj",
-          displayNameRaw: "[c=2]André_DJ[/c] [c=10](8) Electro 2007[/c]",
-          displayNameClean: "André_DJ (8) Electro 2007",
-          emails: ["andre.mix07@hotmail.com"],
+          displayNameRaw: L.andre[1],
+          displayNameClean: L.andre[0],
+          emails: [L.andre[2]],
           status: "online",
           groupKey: "Favoritos",
           music: "Linkin Park - Numb",
@@ -5003,16 +5621,16 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=2]André_DJ[/c]", senderClean: "André_DJ", senderEmail: "andre.mix07@hotmail.com", dateTime: "08/09/2007 22:11:05", sessionId: "08/09/2007", style: "color:#0d47a1;", text: "já gravei o CD de música no Nero para a festa de anos! (8)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "08/09/2007 22:12:19", sessionId: "08/09/2007", style: "color:#003399;", text: "espetáculo! meteste Linkin Park e Da Weasel também? :D", isNudge: false },
-            { senderRaw: "[c=2]André_DJ[/c]", senderClean: "André_DJ", senderEmail: "andre.mix07@hotmail.com", dateTime: "08/09/2007 22:13:04", sessionId: "08/09/2007", style: "color:#0d47a1;", text: "claro que sim! 18 faixas sem falhas (Y)", isNudge: false }
+            { senderRaw: L.andre[4], senderClean: L.andre[3], senderEmail: L.andre[2], dateTime: "08/09/2007 22:11:05", sessionId: "08/09/2007", style: "color:#0d47a1;", text: L.andre[5][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "08/09/2007 22:12:19", sessionId: "08/09/2007", style: "color:#003399;", text: L.andre[5][1], isNudge: false },
+            { senderRaw: L.andre[4], senderClean: L.andre[3], senderEmail: L.andre[2], dateTime: "08/09/2007 22:13:04", sessionId: "08/09/2007", style: "color:#0d47a1;", text: L.andre[5][2], isNudge: false }
           ]
         },
         {
           id: "c_marta",
-          displayNameRaw: "[c=6]Marta_91[/c] (A)",
-          displayNameClean: "Marta_91 (A)",
-          emails: ["marta.star91@hotmail.com"],
+          displayNameRaw: L.marta[1],
+          displayNameClean: L.marta[0],
+          emails: [L.marta[2]],
           status: "away",
           groupKey: "Favoritos",
           music: "Rihanna - Umbrella",
@@ -5020,16 +5638,16 @@
           isPlus: true,
           isGroupChat: false,
           messages: [
-            { senderRaw: "[c=6]Marta_91[/c]", senderClean: "Marta_91", senderEmail: "marta.star91@hotmail.com", dateTime: "19/10/2007 19:45:11", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: "olá! tens os apontamentos de Física da aula de ontem? :(", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "19/10/2007 19:47:03", sessionId: "19/10/2007", style: "color:#003399;", text: "tenho sim! mando-te já por aqui ou por Hotmail :)", isNudge: false },
-            { senderRaw: "[c=6]Marta_91[/c]", senderClean: "Marta_91", senderEmail: "marta.star91@hotmail.com", dateTime: "19/10/2007 19:47:49", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: "salvas-me a vida!! obrigada (A) (L)", isNudge: false }
+            { senderRaw: L.marta[4], senderClean: L.marta[3], senderEmail: L.marta[2], dateTime: "19/10/2007 19:45:11", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: L.marta[5][0], isNudge: false },
+            { senderRaw: meRaw, senderClean: meClean, senderEmail: meEm, dateTime: "19/10/2007 19:47:03", sessionId: "19/10/2007", style: "color:#003399;", text: L.marta[5][1], isNudge: false },
+            { senderRaw: L.marta[4], senderClean: L.marta[3], senderEmail: L.marta[2], dateTime: "19/10/2007 19:47:49", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: L.marta[5][2], isNudge: false }
           ]
         },
         {
           id: "c_pedro",
-          displayNameRaw: "Pedro_FCP",
-          displayNameClean: "Pedro_FCP",
-          emails: ["pedro.azul90@hotmail.com"],
+          displayNameRaw: L.pedro[1],
+          displayNameClean: L.pedro[0],
+          emails: [L.pedro[2]],
           status: "online",
           groupKey: "Favoritos",
           music: "System Of A Down - Chop Suey!",
@@ -5037,15 +5655,15 @@
           isPlus: false,
           isGroupChat: false,
           messages: [
-            { senderRaw: "Pedro_FCP", senderClean: "Pedro_FCP", senderEmail: "pedro.azul90@hotmail.com", dateTime: "24/10/2007 21:44:10", sessionId: "24/10/2007", style: "color:#1565c0;", text: "estás a ver o jogo da Champions?? que golaço!! :O", isNudge: false },
-            { senderRaw: "Tiago", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "24/10/2007 21:44:52", sessionId: "24/10/2007", style: "color:#003399;", text: "estou!! incrível mesmo (Y)", isNudge: false }
+            { senderRaw: L.pedro[0], senderClean: L.pedro[0], senderEmail: L.pedro[2], dateTime: "24/10/2007 21:44:10", sessionId: "24/10/2007", style: "color:#1565c0;", text: L.pedro[3][0], isNudge: false },
+            { senderRaw: meClean, senderClean: meClean, senderEmail: meEm, dateTime: "24/10/2007 21:44:52", sessionId: "24/10/2007", style: "color:#003399;", text: L.pedro[3][1], isNudge: false }
           ]
         },
         {
           id: "c_grupo_cinema",
-          displayNameRaw: "[c=7]Cinema Sábado — Bruno & Ana[/c]",
-          displayNameClean: "Cinema Sábado — Bruno & Ana",
-          emails: ["bruno.m88@hotmail.com", "ana.luz89@hotmail.com", "tiago_pt@hotmail.com"],
+          displayNameRaw: L.grp2[1],
+          displayNameClean: L.grp2[0],
+          emails: [L.grp2[2], L.grp2[3], meEm],
           status: "busy",
           groupKey: "Favoritos",
           music: "",
@@ -5053,15 +5671,15 @@
           isPlus: true,
           isGroupChat: true,
           messages: [
-            { senderRaw: "[c=7]Bruno_M88[/c]", senderClean: "Bruno_M88", senderEmail: "bruno.m88@hotmail.com", dateTime: "02/02/2008 14:15:30", sessionId: "02/02/2008", style: "color:#e65100;", text: "sessão das 21h30 no shopping, quem alinha? :D", isNudge: false },
-            { senderRaw: "[c=13]Ana_Luz[/c]", senderClean: "Ana_Luz", senderEmail: "ana.luz89@hotmail.com", dateTime: "02/02/2008 14:16:42", sessionId: "02/02/2008", style: "color:#880e4f;", text: "eu vou! encontremo-nos junto às bilheteiras às 21h ;)", isNudge: false }
+            { senderRaw: L.grp2[5], senderClean: L.grp2[4], senderEmail: L.grp2[2], dateTime: "02/02/2008 14:15:30", sessionId: "02/02/2008", style: "color:#e65100;", text: L.grp2[8][0], isNudge: false },
+            { senderRaw: L.grp2[7], senderClean: L.grp2[6], senderEmail: L.grp2[3], dateTime: "02/02/2008 14:16:42", sessionId: "02/02/2008", style: "color:#880e4f;", text: L.grp2[8][1], isNudge: false }
           ]
         },
         {
           id: "c_rui_tech",
-          displayNameRaw: "Rui_Informática",
-          displayNameClean: "Rui_Informática",
-          emails: ["rui.tech87@hotmail.com"],
+          displayNameRaw: L.rui[1],
+          displayNameClean: L.rui[0],
+          emails: [L.rui[2]],
           status: "online",
           groupKey: "Online",
           music: "Green Day - Boulevard of Broken Dreams",
@@ -5069,14 +5687,14 @@
           isPlus: false,
           isGroupChat: false,
           messages: [
-            { senderRaw: "Rui_Informática", senderClean: "Rui_Informática", senderEmail: "rui.tech87@hotmail.com", dateTime: "11/01/2008 20:18:00", sessionId: "11/01/2008", style: "color:#2e3d49;", text: "já instalaste o Messenger Plus! Live 4.50 no Windows XP? fica muito mais rápido (Y) vê em https://github.com/maxiumusextremis", isNudge: false }
+            { senderRaw: L.rui[0], senderClean: L.rui[0], senderEmail: L.rui[2], dateTime: "11/01/2008 20:18:00", sessionId: "11/01/2008", style: "color:#2e3d49;", text: L.rui[3][0], isNudge: false }
           ]
         },
         {
           id: "c_miguel_off",
-          displayNameRaw: "Miguel_90",
-          displayNameClean: "Miguel_90",
-          emails: ["miguel_90@hotmail.com"],
+          displayNameRaw: L.off1[0],
+          displayNameClean: L.off1[0],
+          emails: [L.off1[1]],
           status: "offline",
           groupKey: "Offline",
           music: "",
@@ -5087,9 +5705,9 @@
         },
         {
           id: "c_catarina_off",
-          displayNameRaw: "Catarina.Design",
-          displayNameClean: "Catarina.Design",
-          emails: ["catarina.art88@hotmail.com"],
+          displayNameRaw: L.off2[0],
+          displayNameClean: L.off2[0],
+          emails: [L.off2[1]],
           status: "offline",
           groupKey: "Offline",
           music: "",
@@ -5099,13 +5717,42 @@
           messages: []
         }
       ];
+    }
 
+    function loadDemoArchive(langCode = null, preserveSelection = false) {
+      const targetLang = langCode || state.lang || "en";
+      const L = DEMO_LOCALES[targetLang] || DEMO_LOCALES.en;
+      const prevSelected = preserveSelection ? state.selectedContactId : null;
+      const prevStatuses = {};
+      if (preserveSelection && state.contacts.length) {
+        state.contacts.forEach(c => {
+          if (c.manualStatus) prevStatuses[c.id] = c.status;
+        });
+      }
+
+      const demoContacts = buildDemoContactsForLang(targetLang);
+      demoContacts.forEach(c => {
+        if (prevStatuses[c.id]) {
+          c.status = prevStatuses[c.id];
+          c.manualStatus = true;
+        }
+      });
+
+      if (!state.hasCustomUserEmail) {
+        state.detectedMyName = L.me;
+        state.detectedMyEmail = L.meEmail;
+        if (state.myIdentity !== "__auto__") state.myIdentity = "__auto__";
+      }
+
+      state.isDemoArchive = true;
       state.contacts = applyContactStatusAndGroups(demoContacts);
-      state.selectedContactId = state.contacts[0].id;
+      state.selectedContactId = (prevSelected && state.contacts.some(c => c.id === prevSelected))
+        ? prevSelected
+        : state.contacts[0].id;
       updateMyAvatarUI();
       rebuildIdentitySelector();
       renderContactList();
-      renderActiveChat();
+      renderActiveChat(!preserveSelection);
     }
 
     function updateMyAvatarUI() {
@@ -5369,6 +6016,7 @@
     }
 
     function applyImportedContacts(incomingContacts, mode) {
+      state.isDemoArchive = false;
       if (mode === "replace") {
         state.contacts = applyContactStatusAndGroups(incomingContacts);
       } else {
@@ -6118,13 +6766,18 @@
       const contact = state.contacts.find(c => c.id === state.selectedContactId);
       if (!contact) return;
 
-      const sampleReplies = [
-        "hey! are you there? :D",
-        "did you see what I sent earlier? ;)",
-        "ahahah no way!! (Y)",
-        "let's play later tonight! (H)",
-        "ok deal, let me know when you're ready :)"
-      ];
+      const SAMPLE_REPLIES_I18N = {
+        en: ["hey! are you there? :D", "did you see what I sent earlier? ;)", "ahahah no way!! (Y)", "let's play later tonight! (H)", "ok deal, let me know when you're ready :)"],
+        "pt-PT": ["ei! estás aí? :D", "viste o que mandei há bocado? ;)", "ahahah a sério?! (Y)", "vamos jogar logo à noite! (H)", "combinado, avisa quando estiveres pronto :)"],
+        "pt-BR": ["ei! tá aí? :D", "vc viu o que mandei antes? ;)", "kkkkk sério isso?! (Y)", "bora jogar mais tarde! (H)", "fechado, me avisa quando estiver pronto :)"],
+        es: ["ey! estás ahí? :D", "viste lo que te mandé antes? ;)", "jajaja no puede ser!! (Y)", "jugamos esta noche! (H)", "vale, avísame cuando estés listo :)"],
+        fr: ["hey! t'es là? :D", "t'as vu ce que j'ai envoyé tout à l'heure? ;)", "mdrrr pas possible!! (Y)", "on joue ce soir! (H)", "ok ça marche, dis-moi quand t'es prêt :)"],
+        de: ["hey! bist du da? :D", "hast du gesehen was ich vorhin geschickt hab? ;)", "haha niemals!! (Y)", "zocken wir heute Abend! (H)", "alles klar, sag Bescheid wenn du bereit bist :)"],
+        it: ["ehi! ci sei? :D", "hai visto cosa ti ho mandato prima? ;)", "ahahah impossibile!! (Y)", "giochiamo stasera! (H)", "ok affare fatto, dimmi quando sei pronto :)"],
+        pl: ["hej! jesteś tam? :D", "widziałeś co wysłałem wcześniej? ;)", "hahaha nie ma opcji!! (Y)", "gramy dziś wieczorem! (H)", "spoko, daj znać jak będziesz gotowy :)"],
+        nl: ["hey! ben je daar? :D", "zag je wat ik net stuurde? ;)", "hahaha echt niet!! (Y)", "vanavond gamen! (H)", "top, laat maar weten wanneer je klaar bent :)"]
+      };
+      const sampleReplies = SAMPLE_REPLIES_I18N[state.lang] || SAMPLE_REPLIES_I18N.en;
       const replyText = sampleReplies[Math.floor(Math.random() * sampleReplies.length)];
 
       contact.messages.push({
@@ -6326,6 +6979,7 @@
       const statusVal = document.getElementById("loginStatusSelect").value;
       const emailVal = (document.getElementById("loginEmailInput")?.value || "").trim();
       if (emailVal && emailVal.toLowerCase() !== "me@hotmail.com") {
+        state.hasCustomUserEmail = true;
         if (emailVal.includes("@")) {
           state.detectedMyEmail = emailVal.toLowerCase();
           state.detectedMyName = emailVal.split("@")[0];
