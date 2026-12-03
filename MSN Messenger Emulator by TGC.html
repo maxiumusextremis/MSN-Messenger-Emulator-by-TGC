@@ -6582,7 +6582,7 @@
       const loginEm = clone.querySelector("#loginEmailInput");
       if (loginEm) loginEm.setAttribute("value", "me@hotmail.com");
 
-      ["contactsScroll", "chatMessagesArea", "peerDisplayName", "peerEmailsContainer", "peerSessionMeta", "avatarPickerGrid", "emoPickerGrid", "myIdentitySelect"].forEach(id => {
+      ["contactsScroll", "chatMessagesArea", "peerDisplayName", "peerEmailsContainer", "peerSessionMeta", "avatarPickerGrid", "emoPickerGrid", "myIdentitySelect", "myHeaderAvatar", "peerDpAvatar", "meDpAvatar", "toastAvatar", "musicPresetList", "winksPickerGrid"].forEach(id => {
         const el = clone.querySelector("#" + id);
         if (el) el.innerHTML = "";
       });
