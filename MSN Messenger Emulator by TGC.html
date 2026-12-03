@@ -3362,6 +3362,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "avatar-tile" + (currentId === opt.id ? " selected" : "");
+        btn.dataset.avatarId = opt.id;
         btn.innerHTML = `
           <div class="avatar-tile-frame">${opt.src ? `<img src="${opt.src}" alt="${opt.label}">` : CLASSIC_WLM_SILHOUETTE_SVG}</div>
           <span class="avatar-tile-label">${opt.label}</span>
@@ -6219,8 +6220,8 @@
       const filtered = state.contacts.filter(c => {
         if (state.activeVtab === "groups" && !c.isGroupChat) return false;
         if (state.activeVtab === "favorites" && c.groupKey !== "Favoritos") return false;
-        if (state.activeVtab === "online" && c.messages.length === 0) return false;
-        if (state.activeVtab === "offline" && c.messages.length > 0) return false;
+        if (state.activeVtab === "online" && c.status === "offline") return false;
+        if (state.activeVtab === "offline" && c.status !== "offline") return false;
         if (state.activeVtab === "plus" && !c.isPlus) return false;
         if (!query) return true;
         const inName = c.displayNameClean.toLowerCase().includes(query);
@@ -6246,7 +6247,7 @@
       groupsOrder.forEach(gKey => {
         const list = grouped[gKey];
         if (!list.length) return;
-        const collapsed = !!state.collapsedGroups[gKey];
+        const collapsed = !query && !!state.collapsedGroups[gKey];
         const onlineCount = list.filter(x => x.status !== "offline").length;
         const displayGroupTitle = getLocalizedGroupTitle(gKey);
         html += `
@@ -7076,7 +7077,7 @@
         if (key === "stats") {
           const totalMsgs = state.contacts.reduce((a, c) => a + c.messages.length, 0);
           const groupCount = state.contacts.filter(c => c.isGroupChat).length;
-          const onlineCount = state.contacts.filter(c => c.messages.length > 0).length;
+          const onlineCount = state.contacts.filter(c => c.status !== "offline").length;
           const top = state.contacts[0];
           const summaryTxt = `📊 ${state.contacts.length} ${t("contactsWord")} (${onlineCount} online, ${groupCount} groups) • ${totalMsgs.toLocaleString()} ${t("messagesWord")}`;
           const strip = document.getElementById("chatInfoStrip");
