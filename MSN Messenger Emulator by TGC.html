@@ -2214,6 +2214,28 @@
       border-color: #d68b8b;
       color: #8c1a1a;
     }
+    .wlm-mini-feedback {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 42px;
+      z-index: 650;
+      max-width: 380px;
+      background: linear-gradient(180deg, #fffdf0 0%, #fff6cf 100%);
+      border: 1px solid #d4b96a;
+      border-radius: 5px;
+      box-shadow: 0 6px 20px rgba(8, 28, 52, 0.28);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: #52410d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wlm-mini-feedback.visible {
+      display: block;
+      animation: wlmPopupIn 0.16s ease;
+    }
 
     .chat-dp-card {
       display: flex;
@@ -2750,6 +2772,7 @@
           <button type="button" class="chat-tool-btn" id="btnChatNudge" data-i18n="nudgeBtn">🫨 Send a nudge</button>
           <button type="button" class="chat-tool-btn" id="btnSimReceiveMsg" data-i18n="receiveMsgBtn">📥 Receive Msg</button>
           <button type="button" class="chat-tool-btn" id="btnCopyChatEmail" data-i18n="copyEmailBtn">📧 Copy E-mail</button>
+          <button type="button" class="chat-tool-btn" id="btnExportChatTxt" title="Export current conversation (.txt)">📄 .txt</button>
           <button type="button" class="chat-tool-btn" id="btnTogglePlusRaw">🎨 Plus! On</button>
           <button type="button" class="chat-tool-btn ai-toggle-btn" id="btnToggleAiMode">🤖 AI: OFF</button>
         </div>
@@ -2921,6 +2944,7 @@
     <div class="wlm-popup-menu" id="statusDropdownMenu"></div>
     <div class="wlm-popup-menu" id="wlmDropdownMenu"></div>
     <div class="wlm-popup-menu" id="contactContextMenu"></div>
+    <div class="wlm-mini-feedback" id="wlmMiniFeedback"></div>
   </div>
 
   <!-- CLASSIC WINDOWS MESSENGER TASKBAR -->
@@ -4143,9 +4167,15 @@
 
     function highlightSearchHtml(htmlStr, query) {
       if (!query) return htmlStr;
-      const safeRe = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-      return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
+      const escQuery = escapeHtml(query);
+      const safeRe = new RegExp(`(${escQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+      return htmlStr.replace(/(<[^>]+>)|(&#?[a-zA-Z0-9]+;)|([^<&]+)/g, (m, tag, entity, text) => {
         if (tag) return tag;
+        if (entity) {
+          return entity.toLowerCase() === escQuery.toLowerCase()
+            ? `<mark class="msg-search-hit">${entity}</mark>`
+            : entity;
+        }
         return text.replace(safeRe, '<mark class="msg-search-hit">$1</mark>');
       });
     }
@@ -4153,7 +4183,7 @@
     function formatMsnText(rawText, enablePlus = true) {
       if (!rawText) return "";
       if (!enablePlus) {
-        return replaceEmoticons(linkifyEscapedUrls(escapeHtml(stripPlusTags(rawText))));
+        return linkifyEscapedUrls(replaceEmoticons(escapeHtml(stripPlusTags(rawText))));
       }
 
       const normalized = normalizeLegacyPlusCodes(rawText);
@@ -4194,17 +4224,21 @@
         if (strike > 0) decos.push("line-through");
         if (decos.length) styles.push(`text-decoration:${decos.join(" ")}`);
 
-        const content = replaceEmoticons(linkifyEscapedUrls(escapeHtml(part)));
+        const content = linkifyEscapedUrls(replaceEmoticons(escapeHtml(part)));
         return styles.length ? `<span style="${styles.join(";")}">${content}</span>` : content;
       }).join("");
     }
 
-    function linkifyEscapedUrls(escapedText) {
-      if (!escapedText || !/https?:\/\//i.test(escapedText)) return escapedText;
-      return escapedText.replace(/\b(https?:\/\/[^\s<>"'()]+(?:\([^\s<>"']*\)[^\s<>"']*)*)/gi, rawUrl => {
-        const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, "");
-        const trailing = rawUrl.slice(cleanUrl.length);
-        return `<a class="chat-msg-link" href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
+    // Tag-safe URL auto-linker (runs AFTER replaceEmoticons so URLs with (L), :P, 8) are never corrupted)
+    function linkifyEscapedUrls(htmlStr) {
+      if (!htmlStr || !/https?:\/\//i.test(htmlStr)) return htmlStr;
+      return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
+        if (tag) return tag;
+        return text.replace(/\b(https?:\/\/[^\s<>"']+(?:\([^\s<>"']*\)[^\s<>"']*)*)/gi, rawUrl => {
+          const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, "");
+          const trailing = rawUrl.slice(cleanUrl.length);
+          return `<a class="chat-msg-link" href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
+        });
       });
     }
 
@@ -4685,11 +4719,13 @@
       contactsList.forEach(c => {
         const count = c.messages.length;
         if (count === 0) {
-          c.status = "offline";
+          if (!c.manualStatus) c.status = "offline";
           c.groupKey = "Offline";
           c.hasStar = false;
         } else {
-          c.status = "online";
+          if (!c.manualStatus && c.status !== "busy" && c.status !== "away") {
+            c.status = "online";
+          }
           if (favAssigned < 10) {
             c.groupKey = "Favoritos";
             c.hasStar = true;
@@ -4780,7 +4816,28 @@
             { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "14/07/2007 21:14:48", sessionId: "14/07/2007", style: "color:#003399;", text: "boas joana! tudo fixe e contigo? :) não vi nada, conta lá!", isNudge: false },
             { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "14/07/2007 21:15:30", sessionId: "14/07/2007", style: "color:#800080;", text: "acabou de enviar um aviso!", isNudge: true },
             { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "14/07/2007 21:15:35", sessionId: "14/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: "respondeee :P o prof adiou o teste para sexta!! (Y) (H)", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "14/07/2007 21:16:12", sessionId: "14/07/2007", style: "color:#003399;", text: "espetáculo!! [b]melhor notícia da semana[/b] ;) vamos jogar CS logo?", isNudge: false }
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "14/07/2007 21:16:12", sessionId: "14/07/2007", style: "color:#003399;", text: "espetáculo!! [b]melhor notícia da semana[/b] ;) vamos jogar CS logo?", isNudge: false },
+            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "15/07/2007 16:40:22", sessionId: "15/07/2007", style: "color:#800080;font-family:Comic Sans MS;", text: "já pus as fotos novas no Hi5!! vai lá comentar (L) :D", isNudge: false }
+          ]
+        },
+        {
+          id: "c_grupo_turma",
+          displayNameRaw: "[c=5][b]Turma 11ºB — Viagem Finalistas[/b][/c] (*)",
+          displayNameClean: "Turma 11ºB — Viagem Finalistas (*)",
+          emails: ["turma11b_2007@hotmail.com", "joaninha_2007@hotmail.com", "ricardo.gamer91@hotmail.com", "sofia.m_pt@hotmail.com"],
+          status: "online",
+          groupKey: "Favoritos",
+          music: "",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: true,
+          messages: [
+            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "22/03/2008 20:05:11", sessionId: "22/03/2008", style: "color:#ad1457;", text: "pessoal!! já temos o preço final para Lloret de Mar :D (Y)", isNudge: false },
+            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "22/03/2008 20:06:04", sessionId: "22/03/2008", style: "color:#b71c1c;font-weight:bold;", text: "quanto fica? espero que ainda sobre guito para a viagem ahah :P", isNudge: false },
+            { senderRaw: "[c=6]★ Joana ☆[/c]", senderClean: "★ Joana ☆", senderEmail: "joaninha_2007@hotmail.com", dateTime: "22/03/2008 20:06:49", sessionId: "22/03/2008", style: "color:#800080;font-family:Comic Sans MS;", text: "eu já confirmei com a minha mãe!! vai ser épico (L) (*)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "22/03/2008 20:07:30", sessionId: "22/03/2008", style: "color:#003399;", text: "contem comigo também! levo a câmara digital e o MP4 (H)", isNudge: false },
+            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "22/03/2008 20:08:15", sessionId: "22/03/2008", style: "color:#ad1457;", text: "fixe!! segunda-feira entregamos as autorizações no intervalo ;)", isNudge: false },
+            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "22/03/2008 20:09:02", sessionId: "22/03/2008", style: "color:#b71c1c;", text: "combinado! quem faltar paga os gelados :D", isNudge: false }
           ]
         },
         {
@@ -4796,7 +4853,145 @@
           isGroupChat: false,
           messages: [
             { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "18/08/2007 23:02:11", sessionId: "18/08/2007", style: "color:#b71c1c;font-weight:bold;", text: "mano entra no servidor rápido, falta 1 para fechar a equipa :@", isNudge: false },
-            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "18/08/2007 23:02:55", sessionId: "18/08/2007", style: "color:#003399;", text: "já estou a abrir o jogo, 2 minutos (Y)", isNudge: false }
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "18/08/2007 23:02:55", sessionId: "18/08/2007", style: "color:#003399;", text: "já estou a abrir o jogo, 2 minutos (Y)", isNudge: false },
+            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "18/08/2007 23:03:20", sessionId: "18/08/2007", style: "color:#b71c1c;", text: "é de_dust2, traz a AWP afiada ahah (H)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "18/08/2007 23:04:08", sessionId: "18/08/2007", style: "color:#003399;", text: "entra no TeamSpeak que já estou a ligar o microfone ;)", isNudge: false },
+            { senderRaw: "[c=4][b]Ricardo // LanParty[/b][/c]", senderClean: "Ricardo // LanParty", senderEmail: "ricardo.gamer91@hotmail.com", dateTime: "19/08/2007 01:42:19", sessionId: "19/08/2007", style: "color:#b71c1c;font-weight:bold;", text: "16-14!! que reviravolta brutal :D boa noite mano!", isNudge: false }
+          ]
+        },
+        {
+          id: "c_ines",
+          displayNameRaw: "[c=12]Inês :)[/c] [c=10]~ music is life ~[/c]",
+          displayNameClean: "Inês :) ~ music is life ~",
+          emails: ["ines.rock2008@hotmail.com"],
+          status: "online",
+          groupKey: "Favoritos",
+          music: "My Chemical Romance - Welcome To The Black Parade",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "[c=12]Inês :)[/c]", senderClean: "Inês :)", senderEmail: "ines.rock2008@hotmail.com", dateTime: "04/11/2007 18:22:10", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: "olá Tiago!! já ouviste o álbum novo dos MCR? (8) estou completamente viciada :O", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "04/11/2007 18:23:02", sessionId: "04/11/2007", style: "color:#003399;", text: "sim!! a Welcome To The Black Parade é gigante (Y) tens no MP3?", isNudge: false },
+            { senderRaw: "[c=12]Inês :)[/c]", senderClean: "Inês :)", senderEmail: "ines.rock2008@hotmail.com", dateTime: "04/11/2007 18:24:15", sessionId: "04/11/2007", style: "color:#006064;font-family:Verdana;", text: "tenho! amanhã levo uma pen USB com a playlist toda para ti :)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "04/11/2007 18:25:01", sessionId: "04/11/2007", style: "color:#003399;", text: "és a maior!! obrigado Inês (H)", isNudge: false }
+          ]
+        },
+        {
+          id: "c_diogo",
+          displayNameRaw: "[c=3][b]Diogo_Sk8[/b][/c] (H)",
+          displayNameClean: "Diogo_Sk8 (H)",
+          emails: ["diogo.skater89@hotmail.com"],
+          status: "busy",
+          groupKey: "Favoritos",
+          music: "blink-182 - I Miss You",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "[c=3][b]Diogo_Sk8[/b][/c]", senderClean: "Diogo_Sk8", senderEmail: "diogo.skater89@hotmail.com", dateTime: "12/05/2007 17:10:44", sessionId: "12/05/2007", style: "color:#1b5e20;", text: "boas! vais aparecer hoje no skatepark às 18h? (H)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "12/05/2007 17:12:09", sessionId: "12/05/2007", style: "color:#003399;", text: "estou só a acabar um trabalho de Português e passo lá :D", isNudge: false },
+            { senderRaw: "[c=3][b]Diogo_Sk8[/b][/c]", senderClean: "Diogo_Sk8", senderEmail: "diogo.skater89@hotmail.com", dateTime: "12/05/2007 17:13:01", sessionId: "12/05/2007", style: "color:#1b5e20;", text: "fixe, finalmente consegui sacar o kickflip certinho!! tens de ver (Y)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "12/05/2007 17:13:45", sessionId: "12/05/2007", style: "color:#003399;", text: "só acredito vendo ahah ;) até já!", isNudge: false }
+          ]
+        },
+        {
+          id: "c_sofia",
+          displayNameRaw: "[c=13]★ Sofia ★[/c] (F)",
+          displayNameClean: "★ Sofia ★ (F)",
+          emails: ["sofia.m_pt@hotmail.com"],
+          status: "away",
+          groupKey: "Favoritos",
+          music: "Avril Lavigne - Complicated",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "29/06/2007 15:30:12", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: "oi Tiago! desculpa estava ausente a estudar :$ sempre vamos à praia no sábado?", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "29/06/2007 15:33:40", sessionId: "29/06/2007", style: "color:#003399;", text: "na boa! sim, apanhamos o comboio das 10h com o resto da malta :)", isNudge: false },
+            { senderRaw: "[c=13]★ Sofia ★[/c]", senderClean: "★ Sofia ★", senderEmail: "sofia.m_pt@hotmail.com", dateTime: "29/06/2007 15:34:18", sessionId: "29/06/2007", style: "color:#ad1457;font-family:Trebuchet MS;", text: "combinadíssimo!! vou levar a bola de vólei (Y) (F)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "29/06/2007 15:35:05", sessionId: "29/06/2007", style: "color:#003399;", text: "top!! até sábado :D", isNudge: false }
+          ]
+        },
+        {
+          id: "c_andre_dj",
+          displayNameRaw: "[c=2]André_DJ[/c] [c=10](8) Electro 2007[/c]",
+          displayNameClean: "André_DJ (8) Electro 2007",
+          emails: ["andre.mix07@hotmail.com"],
+          status: "online",
+          groupKey: "Favoritos",
+          music: "Linkin Park - Numb",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "[c=2]André_DJ[/c]", senderClean: "André_DJ", senderEmail: "andre.mix07@hotmail.com", dateTime: "08/09/2007 22:11:05", sessionId: "08/09/2007", style: "color:#0d47a1;", text: "já gravei o CD de música no Nero para a festa de anos! (8)", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "08/09/2007 22:12:19", sessionId: "08/09/2007", style: "color:#003399;", text: "espetáculo! meteste Linkin Park e Da Weasel também? :D", isNudge: false },
+            { senderRaw: "[c=2]André_DJ[/c]", senderClean: "André_DJ", senderEmail: "andre.mix07@hotmail.com", dateTime: "08/09/2007 22:13:04", sessionId: "08/09/2007", style: "color:#0d47a1;", text: "claro que sim! 18 faixas sem falhas (Y)", isNudge: false }
+          ]
+        },
+        {
+          id: "c_marta",
+          displayNameRaw: "[c=6]Marta_91[/c] (A)",
+          displayNameClean: "Marta_91 (A)",
+          emails: ["marta.star91@hotmail.com"],
+          status: "away",
+          groupKey: "Favoritos",
+          music: "Rihanna - Umbrella",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "[c=6]Marta_91[/c]", senderClean: "Marta_91", senderEmail: "marta.star91@hotmail.com", dateTime: "19/10/2007 19:45:11", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: "olá! tens os apontamentos de Física da aula de ontem? :(", isNudge: false },
+            { senderRaw: "[c=12]Tiago[/c]", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "19/10/2007 19:47:03", sessionId: "19/10/2007", style: "color:#003399;", text: "tenho sim! mando-te já por aqui ou por Hotmail :)", isNudge: false },
+            { senderRaw: "[c=6]Marta_91[/c]", senderClean: "Marta_91", senderEmail: "marta.star91@hotmail.com", dateTime: "19/10/2007 19:47:49", sessionId: "19/10/2007", style: "color:#6a1b9a;", text: "salvas-me a vida!! obrigada (A) (L)", isNudge: false }
+          ]
+        },
+        {
+          id: "c_pedro",
+          displayNameRaw: "Pedro_FCP",
+          displayNameClean: "Pedro_FCP",
+          emails: ["pedro.azul90@hotmail.com"],
+          status: "online",
+          groupKey: "Favoritos",
+          music: "System Of A Down - Chop Suey!",
+          hasStar: true,
+          isPlus: false,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "Pedro_FCP", senderClean: "Pedro_FCP", senderEmail: "pedro.azul90@hotmail.com", dateTime: "24/10/2007 21:44:10", sessionId: "24/10/2007", style: "color:#1565c0;", text: "estás a ver o jogo da Champions?? que golaço!! :O", isNudge: false },
+            { senderRaw: "Tiago", senderClean: "Tiago", senderEmail: "tiago_pt@hotmail.com", dateTime: "24/10/2007 21:44:52", sessionId: "24/10/2007", style: "color:#003399;", text: "estou!! incrível mesmo (Y)", isNudge: false }
+          ]
+        },
+        {
+          id: "c_grupo_cinema",
+          displayNameRaw: "[c=7]Cinema Sábado — Bruno & Ana[/c]",
+          displayNameClean: "Cinema Sábado — Bruno & Ana",
+          emails: ["bruno.m88@hotmail.com", "ana.luz89@hotmail.com", "tiago_pt@hotmail.com"],
+          status: "busy",
+          groupKey: "Favoritos",
+          music: "",
+          hasStar: true,
+          isPlus: true,
+          isGroupChat: true,
+          messages: [
+            { senderRaw: "[c=7]Bruno_M88[/c]", senderClean: "Bruno_M88", senderEmail: "bruno.m88@hotmail.com", dateTime: "02/02/2008 14:15:30", sessionId: "02/02/2008", style: "color:#e65100;", text: "sessão das 21h30 no shopping, quem alinha? :D", isNudge: false },
+            { senderRaw: "[c=13]Ana_Luz[/c]", senderClean: "Ana_Luz", senderEmail: "ana.luz89@hotmail.com", dateTime: "02/02/2008 14:16:42", sessionId: "02/02/2008", style: "color:#880e4f;", text: "eu vou! encontremo-nos junto às bilheteiras às 21h ;)", isNudge: false }
+          ]
+        },
+        {
+          id: "c_rui_tech",
+          displayNameRaw: "Rui_Informática",
+          displayNameClean: "Rui_Informática",
+          emails: ["rui.tech87@hotmail.com"],
+          status: "online",
+          groupKey: "Online",
+          music: "Green Day - Boulevard of Broken Dreams",
+          hasStar: false,
+          isPlus: false,
+          isGroupChat: false,
+          messages: [
+            { senderRaw: "Rui_Informática", senderClean: "Rui_Informática", senderEmail: "rui.tech87@hotmail.com", dateTime: "11/01/2008 20:18:00", sessionId: "11/01/2008", style: "color:#2e3d49;", text: "já instalaste o Messenger Plus! Live 4.50 no Windows XP? fica muito mais rápido (Y) vê em https://github.com/maxiumusextremis", isNudge: false }
           ]
         },
         {
@@ -4804,6 +4999,19 @@
           displayNameRaw: "Miguel_90",
           displayNameClean: "Miguel_90",
           emails: ["miguel_90@hotmail.com"],
+          status: "offline",
+          groupKey: "Offline",
+          music: "",
+          hasStar: false,
+          isPlus: false,
+          isGroupChat: false,
+          messages: []
+        },
+        {
+          id: "c_catarina_off",
+          displayNameRaw: "Catarina.Design",
+          displayNameClean: "Catarina.Design",
+          emails: ["catarina.art88@hotmail.com"],
           status: "offline",
           groupKey: "Offline",
           music: "",
@@ -5490,8 +5698,20 @@
       } else {
         fallbackCopy();
       }
+      const previewTxt = txt.length > 68 ? txt.replace(/\s+/g, " ").slice(0, 66) + "…" : txt;
       const strip = document.getElementById("chatInfoStrip");
-      strip.innerHTML = `<span>${escapeHtml(t("copiedToast"))} <b>${escapeHtml(txt)}</b></span>`;
+      if (strip) strip.innerHTML = `<span>${escapeHtml(t("copiedToast"))} <b>${escapeHtml(previewTxt)}</b></span>`;
+      showMiniFeedback(`${t("copiedToast")} ${previewTxt}`);
+    }
+
+    let miniFeedbackTimer = null;
+    function showMiniFeedback(message) {
+      const el = document.getElementById("wlmMiniFeedback");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add("visible");
+      clearTimeout(miniFeedbackTimer);
+      miniFeedbackTimer = setTimeout(() => el.classList.remove("visible"), 3000);
     }
 
     // Safe click delegation for email copy chips
@@ -5514,6 +5734,26 @@
       if (hcEl) { hcEl.classList.remove("visible"); hcEl.innerHTML = ""; }
       const psmClone = clone.querySelector("#myPsmBox");
       if (psmClone) psmClone.textContent = "<Type a personal message> ▾";
+      const myMusicClone = clone.querySelector("#myMusicRow");
+      if (myMusicClone) myMusicClone.classList.remove("active");
+      const myMusicSlotClone = clone.querySelector("#myMusicLinkSlot");
+      if (myMusicSlotClone) myMusicSlotClone.innerHTML = "";
+      const peerMusicClone = clone.querySelector("#peerMusicContainer");
+      if (peerMusicClone) { peerMusicClone.classList.remove("visible"); peerMusicClone.innerHTML = ""; }
+      const msgAreaClone = clone.querySelector("#chatMessagesArea");
+      if (msgAreaClone) msgAreaClone.removeAttribute("data-chat-bg");
+      const dpColClone = clone.querySelector("#chatAvatarsCol");
+      if (dpColClone) dpColClone.classList.remove("collapsed");
+      const dpToggleClone = clone.querySelector("#btnToggleDpCol");
+      if (dpToggleClone) dpToggleClone.textContent = "▸";
+      const menuBarClone = clone.querySelector("#wlmMenuBar");
+      if (menuBarClone) menuBarClone.classList.remove("visible");
+      const muteClone = clone.querySelector("#btnToggleMute");
+      if (muteClone) { muteClone.classList.remove("muted-on"); muteClone.textContent = "🔊"; }
+      const chatFooterClone = clone.querySelector("#chatFooterStatus");
+      if (chatFooterClone) chatFooterClone.textContent = "";
+      const miniFbClone = clone.querySelector("#wlmMiniFeedback");
+      if (miniFbClone) { miniFbClone.classList.remove("visible"); miniFbClone.textContent = ""; }
       const bodyClone = clone.querySelector("body");
       if (bodyClone) bodyClone.removeAttribute("data-wlm-theme");
       const toastEl = clone.querySelector("#wlmToast");
@@ -5925,6 +6165,11 @@
     function openLoginPage() {
       loginTimers.forEach(tId => clearTimeout(tId));
       loginTimers = [];
+      if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+      if (typeof hideContactHoverCard === "function") hideContactHoverCard();
+      ["themeColorPopup", "musicPickerPopup", "fontPickerPopup", "emoPickerPopup", "winksPickerPopup", "chatBgPopup"].forEach(id => {
+        document.getElementById(id)?.classList.remove("open");
+      });
       const screen = document.getElementById("wlmLoginScreen");
       syncLoginLanguageUI(state.lang);
       screen.classList.remove("hidden");
@@ -6275,6 +6520,26 @@
       setTxt("themePopupTitle", "themeTitle");
       setTxt("musicPopupTitle", "musicTitle");
       setTxt("fontPopupTitle", "fontTitle");
+      const MENU_I18N = {
+        en:      { file: "File", contacts: "Contacts", actions: "Actions", tools: "Tools", help: "Help", winks: "✨ Classic MSN Winks", bg: "🖼️ Chat Background", exportTxt: "📄 Export Chat (.txt)" },
+        "pt-PT": { file: "Ficheiro", contacts: "Contactos", actions: "Ações", tools: "Ferramentas", help: "Ajuda", winks: "✨ Winks Clássicos do MSN", bg: "🖼️ Fundo da Conversa", exportTxt: "📄 Exportar Conversa (.txt)" },
+        "pt-BR": { file: "Arquivo", contacts: "Contatos", actions: "Ações", tools: "Ferramentas", help: "Ajuda", winks: "✨ Winks Clássicos do MSN", bg: "🖼️ Plano de Fundo", exportTxt: "📄 Exportar Conversa (.txt)" },
+        es:      { file: "Archivo", contacts: "Contactos", actions: "Acciones", tools: "Herramientas", help: "Ayuda", winks: "✨ Guiños Clásicos", bg: "🖼️ Fondo del Chat", exportTxt: "📄 Exportar Chat (.txt)" },
+        fr:      { file: "Fichier", contacts: "Contacts", actions: "Actions", tools: "Outils", help: "Aide", winks: "✨ Clins d'œil MSN", bg: "🖼️ Arrière-plan", exportTxt: "📄 Exporter (.txt)" },
+        de:      { file: "Datei", contacts: "Kontakte", actions: "Aktionen", tools: "Extras", help: "Hilfe", winks: "✨ Klassische Winks", bg: "🖼️ Chat-Hintergrund", exportTxt: "📄 Chat exportieren (.txt)" },
+        it:      { file: "File", contacts: "Contatti", actions: "Azioni", tools: "Strumenti", help: "Guida", winks: "✨ Animoticon MSN", bg: "🖼️ Sfondo Chat", exportTxt: "📄 Esporta Chat (.txt)" },
+        pl:      { file: "Plik", contacts: "Kontakty", actions: "Akcje", tools: "Narzędzia", help: "Pomoc", winks: "✨ Klasyczne Mrugnięcia", bg: "🖼️ Tło rozmowy", exportTxt: "📄 Eksportuj czat (.txt)" },
+        nl:      { file: "Bestand", contacts: "Contactpersonen", actions: "Acties", tools: "Extra", help: "Help", winks: "✨ Klassieke Winks", bg: "🖼️ Chatachtergrond", exportTxt: "📄 Gesprek exporteren (.txt)" }
+      };
+      const mDict = MENU_I18N[state.lang] || MENU_I18N.en;
+      const setRaw = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+      setRaw("menuTrigFile", mDict.file);
+      setRaw("menuTrigContacts", mDict.contacts);
+      setRaw("menuTrigActions", mDict.actions);
+      setRaw("menuTrigTools", mDict.tools);
+      setRaw("menuTrigHelp", mDict.help);
+      setRaw("winksPopupTitle", mDict.winks);
+      setRaw("chatBgPopupTitle", mDict.bg);
       const sortBtn = document.getElementById("btnSortContacts");
       if (sortBtn) sortBtn.title = state.sortMode === "alpha" ? tx("sortAlpha") : tx("sortMessages");
       const activeC = state.contacts.find(c => c.id === state.selectedContactId);
@@ -7171,8 +7436,10 @@
         renderContactList();
       });
       document.getElementById("btnShortcutMail")?.addEventListener("click", () => {
+        const msg = "✉️ Windows Live Hotmail — 16 unread (2007 nostalgia mode)";
         const strip = document.getElementById("chatInfoStrip");
-        if (strip) strip.innerHTML = `<span>✉️ Windows Live Hotmail — 16 unread (2007 nostalgia mode)</span>`;
+        if (strip) strip.innerHTML = `<span>${msg}</span>`;
+        showMiniFeedback(msg);
       });
 
       document.addEventListener("click", e => {
@@ -7381,6 +7648,7 @@
           { label: "📂 " + t("openFolder"), action: () => document.getElementById("btnOpenFolderHybrid")?.click() },
           { label: "📄 " + t("openFiles"), action: () => document.getElementById("filesInput")?.click() },
           { sep: true },
+          { label: "📄 Export Current Chat (.txt)", action: () => exportCurrentChatTxt() },
           { label: "💾 " + t("downloadHtmlBtn"), action: () => document.getElementById("btnDownloadHtml")?.click() },
           { sep: true },
           { label: "🚪 " + (LOGIN_UI_I18N[state.lang]?.signIn || "Sign Out"), action: () => openLoginPage() }
@@ -7485,6 +7753,7 @@
             const order = ["online", "busy", "away", "offline"];
             const next = order[(order.indexOf(contact.status) + 1) % order.length];
             contact.status = next;
+            contact.manualStatus = true;
             renderContactList();
             renderTaskbarChats();
           } }
@@ -7667,6 +7936,38 @@
         newRow?.scrollIntoView({ block: "nearest" });
       }
     });
+
+    // ---- EXPORT CURRENT CONVERSATION AS CLEAN .TXT ----
+    function exportCurrentChatTxt() {
+      const contact = state.contacts.find(c => c.id === state.selectedContactId);
+      if (!contact) return;
+      const lines = [
+        `MSN Messenger Emulator by TGC — Conversation Archive`,
+        `Contact: ${contact.displayNameClean}`,
+        ...(contact.emails.length ? [`E-mail: ${contact.emails.join(", ")}`] : []),
+        `Messages: ${contact.messages.length}`,
+        "================================================================",
+        ""
+      ];
+      contact.messages.forEach(m => {
+        const dt = formatDateTimePt(m.dateTime) || m.dateTime || "";
+        const txt = stripPlusTags(m.text || "");
+        if (m.isNudge) lines.push(`[${dt}] *** ${m.senderClean} ${t("nudgeEvent")} ***`);
+        else lines.push(`[${dt}] ${m.senderClean}: ${txt}`);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (contact.displayNameClean || "chat").replace(/[^\w\-]+/g, "_").slice(0, 48);
+      a.href = url;
+      a.download = `MSN_${safeName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showMiniFeedback(`📄 Exported MSN_${safeName}.txt (${contact.messages.length} msgs)`);
+    }
+    document.getElementById("btnExportChatTxt")?.addEventListener("click", exportCurrentChatTxt);
 
     // Boot
     loadDemoArchive();
