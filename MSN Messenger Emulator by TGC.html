@@ -1891,6 +1891,7 @@
       font-size: 12.5px;
       color: #102a43;
       word-break: break-word;
+      white-space: pre-wrap;
     }
 
     .msg-nudge-event {
@@ -2254,6 +2255,80 @@
       padding: 5px 5px 15px 5px;
       box-shadow: 0 2px 6px rgba(15, 42, 70, 0.18);
       position: relative;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .chat-dp-frame.status-online, .hovercard-dp.status-online {
+      border-color: #4ea82e;
+      box-shadow: 0 2px 6px rgba(15, 42, 70, 0.18), 0 0 0 2px rgba(102, 204, 72, 0.55);
+    }
+    .chat-dp-frame.status-busy, .hovercard-dp.status-busy {
+      border-color: #c93b2e;
+      box-shadow: 0 2px 6px rgba(15, 42, 70, 0.18), 0 0 0 2px rgba(226, 70, 56, 0.52);
+    }
+    .chat-dp-frame.status-away, .hovercard-dp.status-away {
+      border-color: #d9881f;
+      box-shadow: 0 2px 6px rgba(15, 42, 70, 0.18), 0 0 0 2px rgba(240, 157, 38, 0.52);
+    }
+    .chat-dp-frame.status-offline, .hovercard-dp.status-offline {
+      border-color: #9baab8;
+      box-shadow: 0 2px 5px rgba(15, 42, 70, 0.12), 0 0 0 2px rgba(154, 168, 181, 0.42);
+    }
+
+    /* Archive Summary Panel (Vertical Tab ❤️) */
+    .archive-stats-panel {
+      padding: 12px 14px;
+      max-width: 720px;
+    }
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .stats-kpi-card {
+      background: linear-gradient(180deg, #f8fbff 0%, #e5f1fc 100%);
+      border: 1px solid #b5d1eb;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stats-kpi-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #144a80;
+    }
+    .stats-kpi-lbl {
+      font-size: 10.5px;
+      color: #48698a;
+      margin-top: 2px;
+    }
+    .stats-top-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      border: 1px solid #d5e5f4;
+      border-radius: 5px;
+      background: #ffffff;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .stats-top-row:hover {
+      background: #eef6fe;
+      border-color: #88b5e0;
+    }
+    .stats-top-bar-wrap {
+      flex: 1;
+      height: 7px;
+      background: #e5f0fa;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .stats-top-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4b94d8 0%, #2a6db0 100%);
+      border-radius: 4px;
     }
 
     .chat-dp-frame::after {
@@ -2598,7 +2673,10 @@
             <select id="loginStatusSelect" class="login-select">
               <option value="online" id="loginOptOnline">Online</option>
               <option value="busy" id="loginOptBusy">Busy</option>
+              <option value="brb" id="loginOptBrb">Be Right Back</option>
               <option value="away" id="loginOptAway">Away</option>
+              <option value="phone" id="loginOptPhone">On the Phone</option>
+              <option value="lunch" id="loginOptLunch">Out to Lunch</option>
               <option value="offline" id="loginOptOffline">Appear Offline</option>
             </select>
           </div>
@@ -5404,8 +5482,59 @@
       return t("groupOnline");
     }
 
+    function renderArchiveStatsPanel(container) {
+      const totalContacts = state.contacts.length;
+      const totalMsgs = state.contacts.reduce((a, c) => a + c.messages.length, 0);
+      const onlineCount = state.contacts.filter(c => c.status !== "offline").length;
+      const groupCount = state.contacts.filter(c => c.isGroupChat).length;
+      const plusCount = state.contacts.filter(c => c.isPlus).length;
+      const topContacts = [...state.contacts].sort((a, b) => b.messages.length - a.messages.length).slice(0, 6);
+      const maxMsgs = Math.max(1, topContacts[0]?.messages.length || 1);
+
+      const topHtml = topContacts.map(c => {
+        const pct = Math.max(4, Math.round((c.messages.length / maxMsgs) * 100));
+        return `
+          <div class="stats-top-row" onclick="openChatPopup('${c.id}')">
+            <div class="hovercard-dp status-${escapeHtml(c.status || "online")}" style="width:36px;height:36px;">${renderAvatarMarkup(getAvatarIdForContact(c))}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;">
+                <span style="font-weight:700;color:#123354;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${formatMsnText(c.displayNameRaw, state.enablePlusFormatting)}</span>
+                <span style="color:#2b5d8c;font-weight:700;flex-shrink:0;">${c.messages.length} ${escapeHtml(t("messagesWord"))}</span>
+              </div>
+              <div class="stats-top-bar-wrap"><div class="stats-top-bar" style="width:${pct}%;"></div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="archive-stats-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:13px;font-weight:700;color:#123c69;">📊 ${escapeHtml(tx("vStats"))}</div>
+            <button type="button" class="hovercard-chat-btn" onclick="document.querySelector('#wlmVerticalTabs [data-vtab=all]').click()">← ${escapeHtml(tx("vAll"))}</button>
+          </div>
+          <div class="stats-kpi-grid">
+            <div class="stats-kpi-card"><div class="stats-kpi-num">${totalContacts}</div><div class="stats-kpi-lbl">${escapeHtml(t("contactsWord"))}</div></div>
+            <div class="stats-kpi-card"><div class="stats-kpi-num">${totalMsgs.toLocaleString()}</div><div class="stats-kpi-lbl">${escapeHtml(t("messagesWord"))}</div></div>
+            <div class="stats-kpi-card"><div class="stats-kpi-num">${onlineCount}</div><div class="stats-kpi-lbl">Online / Active</div></div>
+            <div class="stats-kpi-card"><div class="stats-kpi-num">${groupCount}</div><div class="stats-kpi-lbl">${escapeHtml(tx("vGroups"))}</div></div>
+            <div class="stats-kpi-card"><div class="stats-kpi-num">${plusCount}</div><div class="stats-kpi-lbl">Plus! Live</div></div>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:#274c70;margin-bottom:6px;">⭐ Top ${topContacts.length}</div>
+          ${topHtml || `<div style="color:#5b6d7e;">${escapeHtml(t("noContactsFound"))}</div>`}
+        </div>
+      `;
+    }
+
     function renderContactList() {
       const container = document.getElementById("contactsScroll");
+      if (state.activeVtab === "stats") {
+        renderArchiveStatsPanel(container);
+        const totalMsgs = state.contacts.reduce((acc, c) => acc + c.messages.length, 0);
+        document.getElementById("totalSessionsBadge").textContent = `(${state.contacts.length})`;
+        document.getElementById("archiveStatsText").textContent = `${state.contacts.length} ${t("contactsWord")} • ${totalMsgs} msgs`;
+        return;
+      }
       const query = document.getElementById("contactSearchInput").value.trim().toLowerCase();
 
       const filtered = state.contacts.filter(c => {
@@ -5550,8 +5679,13 @@
 
       updateChatFooterStatus(contact);
 
-      // PEER on top, ME on bottom (Classic Empty WLM Silhouette)
+      // PEER on top, ME on bottom (Classic Empty WLM Silhouette + WLM 8.5 status glow)
       document.getElementById("peerDpAvatar").innerHTML = renderAvatarMarkup(getAvatarIdForContact(contact));
+      const peerFrame = document.getElementById("peerDpFrame");
+      if (peerFrame) {
+        peerFrame.classList.remove("status-online", "status-busy", "status-away", "status-offline");
+        peerFrame.classList.add("status-" + (contact.status || "online"));
+      }
       document.getElementById("peerDpLabel").textContent = contact.displayNameClean;
       updateMyAvatarUI();
       document.getElementById("meDpLabel").textContent = myName;
@@ -6155,9 +6289,13 @@
       if (elAs) elAs.textContent = d.as;
       const elBtn = document.getElementById("btnSignInNow");
       if (elBtn) elBtn.textContent = d.btn;
+      const ex = (typeof WLM_EXTRA_STATUS_LABELS !== "undefined" && (WLM_EXTRA_STATUS_LABELS[langCode] || WLM_EXTRA_STATUS_LABELS.en)) || { brb: "Be Right Back", phone: "On the Phone", lunch: "Out to Lunch" };
       const o1 = document.getElementById("loginOptOnline"); if (o1) o1.textContent = d.online;
       const o2 = document.getElementById("loginOptBusy"); if (o2) o2.textContent = d.busy;
+      const oBrb = document.getElementById("loginOptBrb"); if (oBrb) oBrb.textContent = ex.brb;
       const o3 = document.getElementById("loginOptAway"); if (o3) o3.textContent = d.away;
+      const oPh = document.getElementById("loginOptPhone"); if (oPh) oPh.textContent = ex.phone;
+      const oLn = document.getElementById("loginOptLunch"); if (oLn) oLn.textContent = ex.lunch;
       const o4 = document.getElementById("loginOptOffline"); if (o4) o4.textContent = d.offline;
     }
 
@@ -6172,6 +6310,10 @@
       });
       const screen = document.getElementById("wlmLoginScreen");
       syncLoginLanguageUI(state.lang);
+      const loginStSel = document.getElementById("loginStatusSelect");
+      if (loginStSel && typeof statusCycle !== "undefined" && statusCycle[statusIdx]) {
+        loginStSel.value = statusCycle[statusIdx].key;
+      }
       screen.classList.remove("hidden");
     }
 
@@ -6207,18 +6349,18 @@
       tabEl.addEventListener("click", () => {
         const key = tabEl.getAttribute("data-vtab") || "all";
         document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(x => x.classList.toggle("active", x === tabEl));
+        state.activeVtab = key;
         if (key === "stats") {
           const totalMsgs = state.contacts.reduce((a, c) => a + c.messages.length, 0);
           const groupCount = state.contacts.filter(c => c.isGroupChat).length;
           const onlineCount = state.contacts.filter(c => c.messages.length > 0).length;
           const top = state.contacts[0];
+          const summaryTxt = `📊 ${state.contacts.length} ${t("contactsWord")} (${onlineCount} online, ${groupCount} groups) • ${totalMsgs.toLocaleString()} ${t("messagesWord")}`;
           const strip = document.getElementById("chatInfoStrip");
           if (strip) {
-            strip.innerHTML = `<span>📊 <b>${state.contacts.length}</b> ${escapeHtml(t("contactsWord"))} (${onlineCount} online, ${groupCount} groups) • <b>${totalMsgs.toLocaleString()}</b> ${escapeHtml(t("messagesWord"))}${top ? ` • ⭐ ${escapeHtml(top.displayNameClean)} (${top.messages.length})` : ""}</span>`;
+            strip.innerHTML = `<span>${escapeHtml(summaryTxt)}${top ? ` • ⭐ ${escapeHtml(top.displayNameClean)} (${top.messages.length})` : ""}</span>`;
           }
-          state.activeVtab = "all";
-        } else {
-          state.activeVtab = key;
+          showMiniFeedback(summaryTxt);
         }
         renderContactList();
       });
@@ -6250,6 +6392,7 @@
           const dirHandle = await window.showDirectoryPicker({ mode: "read" });
           const strip = document.getElementById("chatInfoStrip");
           if (strip) strip.innerHTML = `<span>⏳ Scanning folder: <b>${escapeHtml(dirHandle.name)}</b>...</span>`;
+          showMiniFeedback(`⏳ Scanning folder: ${dirHandle.name}...`);
           const files = await collectFromDirectoryHandle(dirHandle, dirHandle.name + "/");
           await processLoadedFiles(files);
           return;
@@ -7129,7 +7272,7 @@
     document.getElementById("btnChatClose").addEventListener("click", () => closeChatPopup());
     document.getElementById("btnChatMin").addEventListener("click", () => {
       document.getElementById("chatWindow").classList.add("minimized");
-      renderTaskbarChats();
+      focusDesktopWindow(document.getElementById("contactsWindow"));
     });
     document.getElementById("btnChatMax").addEventListener("click", () => {
       const cw = document.getElementById("chatWindow");
@@ -7522,7 +7665,7 @@
         const email = contact.emails[0] || "";
         const musicHtml = contact.music ? `<div class="hovercard-music">🎧 ${renderMusicLinkHtml(contact.music)}</div>` : "";
         card.innerHTML = `
-          <div class="hovercard-dp">${renderAvatarMarkup(getAvatarIdForContact(contact))}</div>
+          <div class="hovercard-dp status-${escapeHtml(contact.status || "online")}">${renderAvatarMarkup(getAvatarIdForContact(contact))}</div>
           <div class="hovercard-body">
             <div class="hovercard-name">${formatMsnText(contact.displayNameRaw, state.enablePlusFormatting)}</div>
             ${email ? `<div class="hovercard-email">📧 ${escapeHtml(email)}</div>` : ""}
@@ -7643,45 +7786,74 @@
         closeAllWlmPopupMenus();
       });
 
+      const MENU_ACTION_I18N = {
+        en:      { exportTxt: "📄 Export Current Chat (.txt)", signOut: "🚪 Sign Out", copyAll: "📇 Copy all e-mails", myDp: "🖼️ Change My Display Picture...", sendIm: "💬 Send an Instant Message", mute: "🔇 Mute Sounds", unmute: "🔊 Unmute Sounds", shortcuts: "⌨️ ↑/↓ Navigate • Enter Open Chat • Esc Close", about: "🦋 About Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Change Display Picture...", copyEmail: "📧 Copy E-mail", cfgAi: "🤖 Configure AI Persona...", cycleSt: "🔄 Cycle Status (Online / Busy / Away / Offline)" },
+        "pt-PT": { exportTxt: "📄 Exportar Conversa Atual (.txt)", signOut: "🚪 Terminar Sessão", copyAll: "📇 Copiar todos os e-mails", myDp: "🖼️ Alterar a minha foto...", sendIm: "💬 Enviar uma mensagem instantânea", mute: "🔇 Silenciar sons", unmute: "🔊 Ativar sons", shortcuts: "⌨️ ↑/↓ Navegar • Enter Abrir Chat • Esc Fechar", about: "🦋 Acerca do Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Alterar foto de perfil...", copyEmail: "📧 Copiar e-mail", cfgAi: "🤖 Configurar Persona IA...", cycleSt: "🔄 Alternar estado (Online / Ocupado / Ausente / Offline)" },
+        "pt-BR": { exportTxt: "📄 Exportar Conversa Atual (.txt)", signOut: "🚪 Sair", copyAll: "📇 Copiar todos os e-mails", myDp: "🖼️ Alterar minha imagem...", sendIm: "💬 Enviar mensagem instantânea", mute: "🔇 Silenciar sons", unmute: "🔊 Ativar sons", shortcuts: "⌨️ ↑/↓ Navegar • Enter Abrir Chat • Esc Fechar", about: "🦋 Sobre o Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Alterar imagem do contato...", copyEmail: "📧 Copiar e-mail", cfgAi: "🤖 Configurar Persona IA...", cycleSt: "🔄 Alternar status (Online / Ocupado / Ausente / Offline)" },
+        es:      { exportTxt: "📄 Exportar conversación (.txt)", signOut: "🚪 Cerrar sesión", copyAll: "📇 Copiar todos los correos", myDp: "🖼️ Cambiar mi imagen...", sendIm: "💬 Enviar mensaje instantáneo", mute: "🔇 Silenciar sonidos", unmute: "🔊 Activar sonidos", shortcuts: "⌨️ ↑/↓ Navegar • Enter Abrir Chat • Esc Cerrar", about: "🦋 Acerca de Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Cambiar imagen del contacto...", copyEmail: "📧 Copiar correo", cfgAi: "🤖 Configurar Persona IA...", cycleSt: "🔄 Cambiar estado" },
+        fr:      { exportTxt: "📄 Exporter la conversation (.txt)", signOut: "🚪 Se déconnecter", copyAll: "📇 Copier tous les e-mails", myDp: "🖼️ Changer mon image perso...", sendIm: "💬 Envoyer un message instantané", mute: "🔇 Couper les sons", unmute: "🔊 Activer les sons", shortcuts: "⌨️ ↑/↓ Naviguer • Entrée Ouvrir • Échap Fermer", about: "🦋 À propos de Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Changer l'image du contact...", copyEmail: "📧 Copier l'e-mail", cfgAi: "🤖 Configurer Persona IA...", cycleSt: "🔄 Changer le statut" },
+        de:      { exportTxt: "📄 Chat exportieren (.txt)", signOut: "🚪 Abmelden", copyAll: "📇 Alle E-Mails kopieren", myDp: "🖼️ Mein Anzeigebild ändern...", sendIm: "💬 Sofortnachricht senden", mute: "🔇 Töne stumm schalten", unmute: "🔊 Töne aktivieren", shortcuts: "⌨️ ↑/↓ Navigieren • Enter Öffnen • Esc Schließen", about: "🦋 Über Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Kontaktbild ändern...", copyEmail: "📧 E-Mail kopieren", cfgAi: "🤖 KI-Persona konfigurieren...", cycleSt: "🔄 Status wechseln" },
+        it:      { exportTxt: "📄 Esporta conversazione (.txt)", signOut: "🚪 Disconnetti", copyAll: "📇 Copia tutte le e-mail", myDp: "🖼️ Cambia immagine personale...", sendIm: "💬 Invia messaggio istantaneo", mute: "🔇 Disattiva suoni", unmute: "🔊 Attiva suoni", shortcuts: "⌨️ ↑/↓ Naviga • Invio Apri • Esc Chiudi", about: "🦋 Informazioni su Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Cambia immagine contatto...", copyEmail: "📧 Copia e-mail", cfgAi: "🤖 Configura Persona IA...", cycleSt: "🔄 Cambia stato" },
+        pl:      { exportTxt: "📄 Eksportuj rozmowę (.txt)", signOut: "🚪 Wyloguj", copyAll: "📇 Kopiuj wszystkie e-maile", myDp: "🖼️ Zmień moje zdjęcie...", sendIm: "💬 Wyślij wiadomość", mute: "🔇 Wycisz dźwięki", unmute: "🔊 Włącz dźwięki", shortcuts: "⌨️ ↑/↓ Nawiguj • Enter Otwórz • Esc Zamknij", about: "🦋 O Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Zmień zdjęcie kontaktu...", copyEmail: "📧 Kopiuj e-mail", cfgAi: "🤖 Konfiguruj Personę AI...", cycleSt: "🔄 Zmień status" },
+        nl:      { exportTxt: "📄 Gesprek exporteren (.txt)", signOut: "🚪 Afmelden", copyAll: "📇 Alle e-mails kopiëren", myDp: "🖼️ Mijn schermafbeelding wijzigen...", sendIm: "💬 Bericht verzenden", mute: "🔇 Geluiden dempen", unmute: "🔊 Geluiden inschakelen", shortcuts: "⌨️ ↑/↓ Navigeren • Enter Openen • Esc Sluiten", about: "🦋 Over Windows Live Messenger 8.5 (by TGC)", peerDp: "🖼️ Contactafbeelding wijzigen...", copyEmail: "📧 E-mail kopiëren", cfgAi: "🤖 AI Persona configureren...", cycleSt: "🔄 Status wisselen" }
+      };
+      window.getMenuActionI18n = () => MENU_ACTION_I18N[state.lang] || MENU_ACTION_I18N.en;
+
       const menuDefs = {
-        file: () => [
-          { label: "📂 " + t("openFolder"), action: () => document.getElementById("btnOpenFolderHybrid")?.click() },
-          { label: "📄 " + t("openFiles"), action: () => document.getElementById("filesInput")?.click() },
-          { sep: true },
-          { label: "📄 Export Current Chat (.txt)", action: () => exportCurrentChatTxt() },
-          { label: "💾 " + t("downloadHtmlBtn"), action: () => document.getElementById("btnDownloadHtml")?.click() },
-          { sep: true },
-          { label: "🚪 " + (LOGIN_UI_I18N[state.lang]?.signIn || "Sign Out"), action: () => openLoginPage() }
-        ],
-        contacts: () => [
-          { label: "🔢 " + tx("sortMessages"), action: () => { state.sortMode = "messages"; document.getElementById("btnSortContacts")?.classList.remove("sort-active"); renderContactList(); } },
-          { label: "🔤 " + tx("sortAlpha"), action: () => { state.sortMode = "alpha"; document.getElementById("btnSortContacts")?.classList.add("sort-active"); renderContactList(); } },
-          { sep: true },
-          { label: "📇 Copy all e-mails", action: () => document.getElementById("btnExportEmails")?.click() },
-          { label: "🖼️ Change My Display Picture...", action: () => openAvatarPicker("me") }
-        ],
-        actions: () => [
-          { label: "💬 Send an Instant Message", action: () => { if (state.selectedContactId) openChatPopup(state.selectedContactId); } },
-          { label: "🔔 " + t("simOnlineBtn"), action: () => triggerOnlineToast() },
-          { sep: true },
-          { label: "🎧 " + tx("musicTitle"), action: () => document.getElementById("btnMyMusicToggle")?.click() }
-        ],
-        tools: () => [
-          { label: "🖌️ " + tx("themeTitle"), action: () => document.getElementById("btnThemeColorize")?.click() },
-          { label: "🔊 " + t("soundsBtn"), action: () => document.getElementById("btnSoundModal")?.click() },
-          { label: (soundEngine.muted ? "🔊 Unmute Sounds" : "🔇 Mute Sounds"), action: () => toggleSoundMute() },
-          { sep: true },
-          { label: "🤖 " + tx("aiBtn"), action: () => openAiPersonaModal() }
-        ],
-        help: () => [
-          { label: "⌨️ Shortcuts: ↑/↓ Navigate • Enter Open Chat • Esc Close", action: () => {} },
-          { sep: true },
-          { label: "🦋 About Windows Live Messenger 8.5 (by TGC)", action: () => {
-            const strip = document.getElementById("chatInfoStrip");
-            if (strip) strip.innerHTML = `<span>🦋 <b>Windows Live Messenger 8.5 Emulator by TGC</b> — 100% local • .xml &amp; .ple • Plus! • YouTube 🎧 • AI Personas</span>`;
-            if (state.selectedContactId) openChatPopup(state.selectedContactId);
-          } }
-        ]
+        file: () => {
+          const ma = window.getMenuActionI18n();
+          return [
+            { label: t("openFolder"), action: () => document.getElementById("btnOpenFolderHybrid")?.click() },
+            { label: t("openFiles"), action: () => document.getElementById("filesInput")?.click() },
+            { sep: true },
+            { label: ma.exportTxt, action: () => exportCurrentChatTxt() },
+            { label: t("downloadHtmlBtn"), action: () => document.getElementById("btnDownloadHtml")?.click() },
+            { sep: true },
+            { label: ma.signOut, action: () => openLoginPage() }
+          ];
+        },
+        contacts: () => {
+          const ma = window.getMenuActionI18n();
+          return [
+            { label: "🔢 " + tx("sortMessages"), action: () => { state.sortMode = "messages"; document.getElementById("btnSortContacts")?.classList.remove("sort-active"); renderContactList(); } },
+            { label: "🔤 " + tx("sortAlpha"), action: () => { state.sortMode = "alpha"; document.getElementById("btnSortContacts")?.classList.add("sort-active"); renderContactList(); } },
+            { sep: true },
+            { label: ma.copyAll, action: () => document.getElementById("btnExportEmails")?.click() },
+            { label: ma.myDp, action: () => openAvatarPicker("me") }
+          ];
+        },
+        actions: () => {
+          const ma = window.getMenuActionI18n();
+          return [
+            { label: ma.sendIm, action: () => { if (state.selectedContactId) openChatPopup(state.selectedContactId); } },
+            { label: t("simOnlineBtn"), action: () => triggerOnlineToast() },
+            { sep: true },
+            { label: tx("musicTitle"), action: () => document.getElementById("btnMyMusicToggle")?.click() }
+          ];
+        },
+        tools: () => {
+          const ma = window.getMenuActionI18n();
+          return [
+            { label: tx("themeTitle"), action: () => document.getElementById("btnThemeColorize")?.click() },
+            { label: t("soundsBtn"), action: () => document.getElementById("btnSoundModal")?.click() },
+            { label: soundEngine.muted ? ma.unmute : ma.mute, action: () => toggleSoundMute() },
+            { sep: true },
+            { label: tx("aiBtn"), action: () => openAiPersonaModal() }
+          ];
+        },
+        help: () => {
+          const ma = window.getMenuActionI18n();
+          return [
+            { label: ma.shortcuts, action: () => showMiniFeedback(ma.shortcuts) },
+            { sep: true },
+            { label: ma.about, action: () => {
+              const info = "🦋 Windows Live Messenger 8.5 Emulator by TGC — 100% local • .xml & .ple • Plus! • YouTube 🎧 • AI Personas";
+              const strip = document.getElementById("chatInfoStrip");
+              if (strip) strip.innerHTML = `<span><b>${escapeHtml(info)}</b></span>`;
+              showMiniFeedback(info);
+            } }
+          ];
+        }
       };
 
       bar.addEventListener("click", e => {
@@ -7741,15 +7913,16 @@
         selectContact(cid);
         menu.innerHTML = "";
 
+        const ma = window.getMenuActionI18n ? window.getMenuActionI18n() : {};
         const entries = [
           { label: tx("openChatBtn"), action: () => openChatPopup(cid) },
           ...(contact.music ? [{ label: "🎧 YouTube: " + (contact.music.length > 40 ? contact.music.slice(0, 39) + "…" : contact.music), action: () => window.open(getYouTubeUrlForSong(contact.music), "_blank", "noopener,noreferrer") }] : []),
           { sep: true },
-          { label: "🖼️ Change Display Picture...", action: () => openAvatarPicker(cid) },
-          ...(contact.emails.length ? [{ label: "📧 Copy E-mail (" + contact.emails[0] + ")", action: () => copyText(contact.emails[0]) }] : []),
-          { label: "🤖 Configure AI Persona...", action: () => openAiPersonaModal() },
+          { label: ma.peerDp || "🖼️ Change Display Picture...", action: () => openAvatarPicker(cid) },
+          ...(contact.emails.length ? [{ label: (ma.copyEmail || "📧 Copy E-mail") + " (" + contact.emails[0] + ")", action: () => copyText(contact.emails[0]) }] : []),
+          { label: ma.cfgAi || "🤖 Configure AI Persona...", action: () => openAiPersonaModal() },
           { sep: true },
-          { label: "🔄 Cycle Status (Online / Busy / Away / Offline)", action: () => {
+          { label: ma.cycleSt || "🔄 Cycle Status (Online / Busy / Away / Offline)", action: () => {
             const order = ["online", "busy", "away", "offline"];
             const next = order[(order.indexOf(contact.status) + 1) % order.length];
             contact.status = next;
