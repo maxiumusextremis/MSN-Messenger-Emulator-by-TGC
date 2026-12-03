@@ -2400,7 +2400,7 @@
     .wlm-toast {
       position: fixed;
       left: 16px;
-      bottom: 16px;
+      bottom: 38px;
       width: 252px;
       background: linear-gradient(180deg, #ffffff 0%, #dcecfc 65%, #c5e1fa 100%);
       border: 1px solid #5685b0;
@@ -2795,6 +2795,7 @@
           </svg>
         </div>
         <input type="text" class="wlm8-search-input" id="contactSearchInput" placeholder="Find a contact or e-mail...">
+        <button type="button" id="btnClearContactSearch" class="msg-search-clear-btn" title="Clear search">✕</button>
         <div class="wlm8-bar-icon" id="btnQuickAddFiles" title="Import chat files (.xml / .ple)">➕</div>
         <div class="wlm8-bar-icon" id="btnSortContacts" title="Sort contacts (Most messages / A-Z)">⇅</div>
       </div>
@@ -3367,6 +3368,10 @@
         btn.addEventListener("click", () => {
           applyChosenAvatar(opt.id);
           openAvatarPicker(activeAvatarPickerTarget);
+        });
+        btn.addEventListener("dblclick", () => {
+          applyChosenAvatar(opt.id);
+          modal.classList.remove("open");
         });
         grid.appendChild(btn);
       });
@@ -6058,6 +6063,13 @@
 
       state.pendingImportContacts = null;
       state.renderedMsgLimit = 300;
+      state.activeVtab = "all";
+      document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(x => x.classList.toggle("active", x.getAttribute("data-vtab") === "all"));
+      const cSrch = document.getElementById("contactSearchInput");
+      if (cSrch && cSrch.value) {
+        cSrch.value = "";
+        document.getElementById("btnClearContactSearch")?.classList.remove("visible");
+      }
       if (mode === "replace") {
         state.openChatIds = [];
         state.unreadChatIds.clear();
@@ -6573,6 +6585,10 @@
       if (simTa) simTa.textContent = "";
       const scPill = clone.querySelector("#msgSearchCount");
       if (scPill) { scPill.textContent = ""; scPill.classList.remove("visible"); }
+      ["#btnClearMsgSearch", "#btnClearContactSearch"].forEach(sel => {
+        const b = clone.querySelector(sel);
+        if (b) b.classList.remove("visible");
+      });
       const cTitle = clone.querySelector("#chatWinTitle");
       if (cTitle) cTitle.textContent = "MSN Messenger Emulator by TGC";
       ["aiGeminiKey", "aiGroqKey", "aiContactNotes"].forEach(id => {
@@ -6617,7 +6633,23 @@
       renderActiveChat();
     });
 
-    document.getElementById("contactSearchInput").addEventListener("input", renderContactList);
+    document.getElementById("contactSearchInput").addEventListener("input", e => {
+      const hasVal = Boolean(e.target.value.trim());
+      document.getElementById("btnClearContactSearch")?.classList.toggle("visible", hasVal);
+      if (hasVal && state.activeVtab === "stats") {
+        state.activeVtab = "all";
+        document.querySelectorAll("#wlmVerticalTabs .wlm8-vtab").forEach(x => x.classList.toggle("active", x.getAttribute("data-vtab") === "all"));
+      }
+      renderContactList();
+    });
+    document.getElementById("btnClearContactSearch")?.addEventListener("click", () => {
+      const inp = document.getElementById("contactSearchInput");
+      if (!inp) return;
+      inp.value = "";
+      document.getElementById("btnClearContactSearch")?.classList.remove("visible");
+      renderContactList();
+      inp.focus();
+    });
     document.getElementById("msgSearchInput").addEventListener("input", () => {
       state.renderedMsgLimit = 300;
       renderActiveChat();
@@ -7235,45 +7267,105 @@
       },
       es: {
         vAll: "Todos los contactos", vGroups: "Grupos (3+)", vFav: "Favoritos (Top 10)", vOnline: "Conectados (>0 msgs)",
-        vOffline: "Desconectados (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Resumen",
+        vOffline: "Desconectados (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Resumen del Archivo",
         emoTitle: "Emoticonos Clásicos", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
         aiTitle: "🤖 Personas IA (Estilo 2007/2008)", aiEnable: "Activar respuesta automática IA",
-        aiTyping: "{name} está escribiendo un mensaje...", aiTest: "⚡ Probar", aiCancel: "Cancelar", aiSave: "💾 Guardar"
+        aiTyping: "{name} está escribiendo un mensaje...", aiTest: "⚡ Probar", aiCancel: "Cancelar", aiSave: "💾 Guardar",
+        dblClickHint: "💡 Haz doble clic en un contacto para abrir la ventana de chat",
+        openYoutubeHint: "Abrir vídeo oficial en YouTube: {song}",
+        lastMsgFooter: "Último mensaje recibido el {dt}.",
+        noMsgsFooter: "Inicia una conversación o arrastra historiales (.xml / .ple).",
+        openChatBtn: "💬 Abrir Chat",
+        sortMessages: "Ordenado por nº de mensajes (clic para A–Z)",
+        sortAlpha: "Ordenado A–Z (clic para nº de mensajes)",
+        themeTitle: "🖌️ Colores de WLM 8.5",
+        musicTitle: "🎧 Lo que estoy escuchando",
+        fontTitle: "🔤 Fuente y Color"
       },
       fr: {
         vAll: "Tous les contacts", vGroups: "Groupes (3+)", vFav: "Favoris (Top 10)", vOnline: "En ligne (>0 msgs)",
-        vOffline: "Hors ligne (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Résumé",
+        vOffline: "Hors ligne (0 msgs)", vPlus: "Messenger Plus! Live", vStats: "Résumé de l'archive",
         emoTitle: "Émoticônes Classiques", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
         aiTitle: "🤖 Personas IA (Style 2007/2008)", aiEnable: "Activer la réponse auto IA",
-        aiTyping: "{name} est en train d'écrire...", aiTest: "⚡ Tester", aiCancel: "Annuler", aiSave: "💾 Enregistrer"
+        aiTyping: "{name} est en train d'écrire...", aiTest: "⚡ Tester", aiCancel: "Annuler", aiSave: "💾 Enregistrer",
+        dblClickHint: "💡 Double-cliquez sur un contact pour ouvrir la fenêtre de conversation",
+        openYoutubeHint: "Ouvrir le clip officiel sur YouTube : {song}",
+        lastMsgFooter: "Dernier message reçu le {dt}.",
+        noMsgsFooter: "Démarrez une conversation ou glissez vos logs (.xml / .ple).",
+        openChatBtn: "💬 Ouvrir le chat",
+        sortMessages: "Trié par nb de messages (cliquer pour A–Z)",
+        sortAlpha: "Trié de A à Z (cliquer pour nb de messages)",
+        themeTitle: "🖌️ Couleurs WLM 8.5",
+        musicTitle: "🎧 Ce que j'écoute",
+        fontTitle: "🔤 Police et Couleur"
       },
       de: {
         vAll: "Alle Kontakte", vGroups: "Gruppen (3+)", vFav: "Favoriten (Top 10)", vOnline: "Online (>0 Nachr.)",
-        vOffline: "Offline (0 Nachr.)", vPlus: "Messenger Plus! Live", vStats: "Zusammenfassung",
+        vOffline: "Offline (0 Nachr.)", vPlus: "Messenger Plus! Live", vStats: "Archiv-Übersicht",
         emoTitle: "Klassische Emoticons", aiBtn: "🤖 KI-Personas", aiOn: "🤖 KI: AN", aiOff: "🤖 KI: AUS",
         aiTitle: "🤖 KI-Personas (2007/2008 Stil)", aiEnable: "KI-Antworten aktivieren",
-        aiTyping: "{name} schreibt eine Nachricht...", aiTest: "⚡ Testen", aiCancel: "Abbrechen", aiSave: "💾 Speichern"
+        aiTyping: "{name} schreibt eine Nachricht...", aiTest: "⚡ Testen", aiCancel: "Abbrechen", aiSave: "💾 Speichern",
+        dblClickHint: "💡 Doppelklick auf einen Kontakt zum Öffnen des Chatfensters",
+        openYoutubeHint: "Offizielles Musikvideo auf YouTube öffnen: {song}",
+        lastMsgFooter: "Letzte Nachricht erhalten am {dt}.",
+        noMsgsFooter: "Starte einen Chat oder ziehe MSN-Logs (.xml / .ple) hierher.",
+        openChatBtn: "💬 Chat öffnen",
+        sortMessages: "Sortiert nach Nachrichten (Klick für A–Z)",
+        sortAlpha: "Sortiert A–Z (Klick für Nachrichten)",
+        themeTitle: "🖌️ WLM 8.5 Farben",
+        musicTitle: "🎧 Was ich gerade höre",
+        fontTitle: "🔤 Schriftart & Farbe"
       },
       it: {
         vAll: "Tutti i contatti", vGroups: "Gruppi (3+)", vFav: "Preferiti (Top 10)", vOnline: "In linea (>0 msg)",
-        vOffline: "Non in linea (0 msg)", vPlus: "Messenger Plus! Live", vStats: "Riepilogo",
+        vOffline: "Non in linea (0 msg)", vPlus: "Messenger Plus! Live", vStats: "Riepilogo Archivio",
         emoTitle: "Emoticon Classiche", aiBtn: "🤖 Personas IA", aiOn: "🤖 IA: ON", aiOff: "🤖 IA: OFF",
         aiTitle: "🤖 Personas IA (Stile 2007/2008)", aiEnable: "Attiva risposte automatiche IA",
-        aiTyping: "{name} sta scrivendo un messaggio...", aiTest: "⚡ Testa", aiCancel: "Annulla", aiSave: "💾 Salva"
+        aiTyping: "{name} sta scrivendo un messaggio...", aiTest: "⚡ Testa", aiCancel: "Annulla", aiSave: "💾 Salva",
+        dblClickHint: "💡 Doppio clic su un contatto per aprire la finestra di chat",
+        openYoutubeHint: "Apri video ufficiale su YouTube: {song}",
+        lastMsgFooter: "Ultimo messaggio ricevuto il {dt}.",
+        noMsgsFooter: "Avvia una conversazione o trascina i log (.xml / .ple).",
+        openChatBtn: "💬 Apri Chat",
+        sortMessages: "Ordinato per nº messaggi (clic per A–Z)",
+        sortAlpha: "Ordinato A–Z (clic per nº messaggi)",
+        themeTitle: "🖌️ Colori WLM 8.5",
+        musicTitle: "🎧 Cosa sto ascoltando",
+        fontTitle: "🔤 Carattere e Colore"
       },
       pl: {
         vAll: "Wszystkie kontakty", vGroups: "Grupy (3+)", vFav: "Ulubione (Top 10)", vOnline: "Dostępni (>0 wiad.)",
-        vOffline: "Niedostępni (0 wiad.)", vPlus: "Messenger Plus! Live", vStats: "Podsumowanie",
+        vOffline: "Niedostępni (0 wiad.)", vPlus: "Messenger Plus! Live", vStats: "Podsumowanie archiwum",
         emoTitle: "Klasyczne emotikony", aiBtn: "🤖 Persony AI", aiOn: "🤖 AI: WŁ.", aiOff: "🤖 AI: WYŁ.",
         aiTitle: "🤖 Persony AI (Styl 2007/2008)", aiEnable: "Włącz automatyczne odpowiedzi AI",
-        aiTyping: "{name} pisze wiadomość...", aiTest: "⚡ Testuj", aiCancel: "Anuluj", aiSave: "💾 Zapisz"
+        aiTyping: "{name} pisze wiadomość...", aiTest: "⚡ Testuj", aiCancel: "Anuluj", aiSave: "💾 Zapisz",
+        dblClickHint: "💡 Kliknij dwukrotnie kontakt, aby otworzyć okno rozmowy",
+        openYoutubeHint: "Otwórz oficjalny teledysk na YouTube: {song}",
+        lastMsgFooter: "Ostatnia wiadomość odebrana {dt}.",
+        noMsgsFooter: "Rozpocznij rozmowę lub upuść archiwa (.xml / .ple).",
+        openChatBtn: "💬 Otwórz czat",
+        sortMessages: "Sortowanie wg wiadomości (kliknij A–Z)",
+        sortAlpha: "Sortowanie A–Z (kliknij wg wiadomości)",
+        themeTitle: "🖌️ Kolory WLM 8.5",
+        musicTitle: "🎧 Czego słucham",
+        fontTitle: "🔤 Czcionka i kolor"
       },
       nl: {
         vAll: "Alle contacten", vGroups: "Groepen (3+)", vFav: "Favorieten (Top 10)", vOnline: "Online (>0 ber.)",
-        vOffline: "Offline (0 ber.)", vPlus: "Messenger Plus! Live", vStats: "Overzicht",
+        vOffline: "Offline (0 ber.)", vPlus: "Messenger Plus! Live", vStats: "Archiefoverzicht",
         emoTitle: "Klassieke Emoticons", aiBtn: "🤖 AI Persona's", aiOn: "🤖 AI: AAN", aiOff: "🤖 AI: UIT",
         aiTitle: "🤖 AI Persona's (2007/2008 Stijl)", aiEnable: "AI automatisch antwoorden inschakelen",
-        aiTyping: "{name} typt een bericht...", aiTest: "⚡ Testen", aiCancel: "Annuleren", aiSave: "💾 Opslaan"
+        aiTyping: "{name} typt een bericht...", aiTest: "⚡ Testen", aiCancel: "Annuleren", aiSave: "💾 Opslaan",
+        dblClickHint: "💡 Dubbelklik op een contact om het gespreksvenster te openen",
+        openYoutubeHint: "Open officiële muziekvideo op YouTube: {song}",
+        lastMsgFooter: "Laatste bericht ontvangen op {dt}.",
+        noMsgsFooter: "Start een gesprek of sleep MSN-logs (.xml / .ple) hierheen.",
+        openChatBtn: "💬 Gesprek openen",
+        sortMessages: "Gesorteerd op berichten (klik voor A–Z)",
+        sortAlpha: "Gesorteerd A–Z (klik voor berichten)",
+        themeTitle: "🖌️ WLM 8.5 Kleuren",
+        musicTitle: "🎧 Waar ik naar luister",
+        fontTitle: "🔤 Lettertype en Kleur"
       }
     };
 
@@ -7337,6 +7429,20 @@
       setRaw("menuTrigHelp", mDict.help);
       setRaw("winksPopupTitle", mDict.winks);
       setRaw("chatBgPopupTitle", mDict.bg);
+      const COMPOSE_I18N = {
+        en:      { nudge: "🫨 Nudge",   winks: "✨ Winks" },
+        "pt-PT": { nudge: "🫨 Aviso",   winks: "✨ Winks" },
+        "pt-BR": { nudge: "🫨 Chamar",  winks: "✨ Winks" },
+        es:      { nudge: "🫨 Zumbido", winks: "✨ Guiños" },
+        fr:      { nudge: "🫨 Wizz",    winks: "✨ Clins d'œil" },
+        de:      { nudge: "🫨 Rüttler", winks: "✨ Winks" },
+        it:      { nudge: "🫨 Trillo",  winks: "✨ Animoticon" },
+        pl:      { nudge: "🫨 Alarm",   winks: "✨ Mrugnięcia" },
+        nl:      { nudge: "🫨 Buzzer",  winks: "✨ Winks" }
+      };
+      const cDict = COMPOSE_I18N[state.lang] || COMPOSE_I18N.en;
+      setRaw("btnComposeNudge", cDict.nudge);
+      setRaw("btnComposeWinks", cDict.winks);
       const sortBtn = document.getElementById("btnSortContacts");
       if (sortBtn) sortBtn.title = state.sortMode === "alpha" ? tx("sortAlpha") : tx("sortMessages");
       const activeC = state.contacts.find(c => c.id === state.selectedContactId);
@@ -8489,7 +8595,7 @@
           const ma = window.getMenuActionI18n();
           return [
             { label: tx("themeTitle"), action: () => document.getElementById("btnThemeColorize")?.click() },
-            { label: t("soundsBtn"), action: () => document.getElementById("btnSoundModal")?.click() },
+            { label: t("soundsBtn"), action: () => document.getElementById("btnSoundSettings")?.click() },
             { label: soundEngine.muted ? ma.unmute : ma.mute, action: () => toggleSoundMute() },
             { sep: true },
             { label: tx("aiBtn"), action: () => openAiPersonaModal() }
