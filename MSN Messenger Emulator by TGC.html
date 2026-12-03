@@ -5778,6 +5778,7 @@
       const files = Array.from(fileList).filter(f => /\.(xml|ple|txt)$/i.test(f.name));
       if (!files.length) {
         document.getElementById("chatInfoStrip").innerHTML = `<span>${escapeHtml(t("noValidFiles"))}</span>`;
+        if (typeof showMiniFeedback === "function") showMiniFeedback(t("noValidFiles"));
         return;
       }
 
@@ -5822,6 +5823,11 @@
             if (m.senderClean && m.senderClean !== "Unknown") fileSenders.add(m.senderClean);
           });
         });
+
+        const totalFileMsgs = parsed.sessions.reduce((acc, s) => acc + s.messages.length, 0);
+        if (totalFileMsgs === 0 && fileEmails.size === 0) {
+          continue;
+        }
 
         fileEmails.forEach(em => { crossFileEmailCount[em] = (crossFileEmailCount[em] || 0) + 1; });
         fileSenders.forEach(sn => { crossFileSenderCount[sn] = (crossFileSenderCount[sn] || 0) + 1; });
@@ -6017,6 +6023,9 @@
             `<b>${builtContacts.length} ${escapeHtml(t("contactsWord"))}</b> (${totalNewMsgs} ${escapeHtml(t("messagesWord"))}) — (${state.contacts.length} ${escapeHtml(t("contactsWord"))})`;
           document.getElementById("uploadModeModal").classList.add("open");
         }
+      } else {
+        document.getElementById("chatInfoStrip").innerHTML = `<span>${escapeHtml(t("noValidFiles"))}</span>`;
+        if (typeof showMiniFeedback === "function") showMiniFeedback(t("noValidFiles"));
       }
     }
 
@@ -7940,7 +7949,9 @@
       renderTaskbarChats();
       setTimeout(() => {
         const inp = document.getElementById("simMessageInput");
-        if (inp) inp.focus();
+        if (inp && chatWin.classList.contains("popup-open") && !chatWin.classList.contains("minimized") && !document.querySelector(".modal-backdrop.open")) {
+          inp.focus();
+        }
       }, 40);
     }
 
@@ -7952,6 +7963,9 @@
       const chatWin = document.getElementById("chatWindow");
       if (!contactId || contactId === state.selectedContactId) {
         chatWin.classList.remove("popup-open", "minimized", "maximized", "focused");
+        if (document.activeElement && (chatWin.contains(document.activeElement) || document.getElementById("wlmTaskbar")?.contains(document.activeElement))) {
+          document.activeElement.blur();
+        }
       }
       renderTaskbarChats();
       focusDesktopWindow(document.getElementById("contactsWindow"));
@@ -8041,6 +8055,7 @@
     document.getElementById("btnChatClose").addEventListener("click", () => closeChatPopup());
     document.getElementById("btnChatMin").addEventListener("click", () => {
       document.getElementById("chatWindow").classList.add("minimized");
+      if (document.activeElement) document.activeElement.blur();
       focusDesktopWindow(document.getElementById("contactsWindow"));
     });
     document.getElementById("btnChatMax").addEventListener("click", () => {
@@ -8058,7 +8073,8 @@
       const cw = document.getElementById("chatWindow");
       if (cw && cw.classList.contains("popup-open")) {
         cw.classList.add("minimized");
-        renderTaskbarChats();
+        if (document.activeElement) document.activeElement.blur();
+        focusDesktopWindow(document.getElementById("contactsWindow"));
       }
     });
     document.getElementById("btnContactsClose").addEventListener("click", openLoginPage);
@@ -8067,6 +8083,7 @@
       if (cw && cw.classList.contains("popup-open") && !cw.classList.contains("minimized")) {
         cw.classList.add("minimized");
       }
+      if (document.activeElement) document.activeElement.blur();
       focusDesktopWindow(document.getElementById("contactsWindow"));
     });
 
