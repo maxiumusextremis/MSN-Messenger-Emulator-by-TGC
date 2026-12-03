@@ -3946,7 +3946,7 @@
       document.getElementById("toastSignedInLabel").textContent = t("signedIn");
       document.getElementById("btnTogglePlusRaw").textContent = state.enablePlusFormatting ? t("plusOnBtn") : t("plusOffBtn");
       if (typeof applyMyStatusVisual === "function" && typeof statusCycle !== "undefined") {
-        applyMyStatusVisual(statusCycle[statusIdx]?.key || "online");
+        applyMyStatusVisual(statusCycle[statusIdx]?.key || "online", false);
       }
       if (typeof syncExtraUiTranslations === "function") {
         syncExtraUiTranslations(state.lang);
@@ -6866,7 +6866,9 @@
 
       btn.addEventListener("click", e => {
         e.stopPropagation();
-        pop.classList.toggle("open");
+        const willOpen = !pop.classList.contains("open");
+        if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+        if (willOpen) pop.classList.add("open");
       });
       if (closeBtn) closeBtn.addEventListener("click", () => pop.classList.remove("open"));
       document.addEventListener("click", e => {
@@ -7127,8 +7129,15 @@
     }
 
     const dropOverlay = document.getElementById("dropOverlay");
-    window.addEventListener("dragover", e => { e.preventDefault(); dropOverlay.classList.add("active"); });
+    window.addEventListener("dragover", e => {
+      const types = e.dataTransfer?.types ? Array.from(e.dataTransfer.types) : [];
+      if (types.length && !types.includes("Files")) return;
+      e.preventDefault();
+      dropOverlay.classList.add("active");
+    });
     window.addEventListener("dragleave", e => { if (e.relatedTarget === null) dropOverlay.classList.remove("active"); });
+    window.addEventListener("dragend", () => dropOverlay.classList.remove("active"));
+    window.addEventListener("blur", () => dropOverlay.classList.remove("active"));
     window.addEventListener("drop", async e => {
       e.preventDefault();
       dropOverlay.classList.remove("active");
@@ -8308,15 +8317,21 @@
 
       themeBtn?.addEventListener("click", e => {
         e.stopPropagation();
-        musicPop?.classList.remove("open");
-        positionHeaderPopover(themeBtn, themePop);
-        themePop?.classList.toggle("open");
+        const willOpen = !themePop?.classList.contains("open");
+        if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+        if (willOpen) {
+          positionHeaderPopover(themeBtn, themePop);
+          themePop?.classList.add("open");
+        }
       });
       musicBtn?.addEventListener("click", e => {
         e.stopPropagation();
-        themePop?.classList.remove("open");
-        positionHeaderPopover(musicBtn, musicPop);
-        musicPop?.classList.toggle("open");
+        const willOpen = !musicPop?.classList.contains("open");
+        if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+        if (willOpen) {
+          positionHeaderPopover(musicBtn, musicPop);
+          musicPop?.classList.add("open");
+        }
       });
       document.getElementById("closeThemePopup")?.addEventListener("click", () => themePop?.classList.remove("open"));
       document.getElementById("closeMusicPopup")?.addEventListener("click", () => musicPop?.classList.remove("open"));
@@ -8382,8 +8397,9 @@
 
       btn.addEventListener("click", e => {
         e.stopPropagation();
-        document.getElementById("emoPickerPopup")?.classList.remove("open");
-        pop.classList.toggle("open");
+        const willOpen = !pop.classList.contains("open");
+        if (typeof closeAllWlmPopupMenus === "function") closeAllWlmPopupMenus();
+        if (willOpen) pop.classList.add("open");
       });
       closeBtn?.addEventListener("click", () => pop.classList.remove("open"));
       fontSel.addEventListener("change", () => {
@@ -8489,11 +8505,17 @@
        11. AUTHENTIC WLM 8.5 MENU BAR, RIGHT-CLICK CONTEXT MENU, ANIMATED WINKS,
            CHAT BACKGROUNDS, COLLAPSIBLE DISPLAY PICTURES, MUTE & KEYBOARD NAV
        ========================================================================= */
-    function closeAllWlmPopupMenus() {
-      ["statusDropdownMenu", "wlmDropdownMenu", "contactContextMenu"].forEach(id => {
-        document.getElementById(id)?.classList.remove("open");
+    function closeAllWlmPopupMenus(exceptId = null) {
+      [
+        "statusDropdownMenu", "wlmDropdownMenu", "contactContextMenu",
+        "themeColorPopup", "musicPickerPopup",
+        "emoPickerPopup", "fontPickerPopup", "winksPickerPopup", "chatBgPopup"
+      ].forEach(id => {
+        if (id !== exceptId) document.getElementById(id)?.classList.remove("open");
       });
-      document.querySelectorAll(".wlm8-menu-trigger.active").forEach(b => b.classList.remove("active"));
+      if (exceptId !== "wlmDropdownMenu") {
+        document.querySelectorAll(".wlm8-menu-trigger.active").forEach(b => b.classList.remove("active"));
+      }
     }
 
     document.getElementById("statusDropdownMenu")?.addEventListener("click", e => {
@@ -8718,7 +8740,7 @@
       });
 
       document.addEventListener("click", e => {
-        if (!e.target.closest(".wlm-popup-menu") && !e.target.closest(".wlm8-menu-trigger") && e.target.id !== "myStatusLabel") {
+        if (!e.target.closest(".wlm-popup-menu, .wlm-header-popover, .font-picker-popup, .emo-picker-popup, .wlm8-menu-trigger") && e.target.id !== "myStatusLabel") {
           closeAllWlmPopupMenus();
         }
       });
@@ -8824,17 +8846,15 @@
 
       winksBtn?.addEventListener("click", e => {
         e.stopPropagation();
-        document.getElementById("emoPickerPopup")?.classList.remove("open");
-        document.getElementById("fontPickerPopup")?.classList.remove("open");
-        bgPop?.classList.remove("open");
-        winksPop?.classList.toggle("open");
+        const willOpen = !winksPop?.classList.contains("open");
+        closeAllWlmPopupMenus();
+        if (willOpen) winksPop?.classList.add("open");
       });
       bgBtn?.addEventListener("click", e => {
         e.stopPropagation();
-        document.getElementById("emoPickerPopup")?.classList.remove("open");
-        document.getElementById("fontPickerPopup")?.classList.remove("open");
-        winksPop?.classList.remove("open");
-        bgPop?.classList.toggle("open");
+        const willOpen = !bgPop?.classList.contains("open");
+        closeAllWlmPopupMenus();
+        if (willOpen) bgPop?.classList.add("open");
       });
       document.getElementById("closeWinksPicker")?.addEventListener("click", () => winksPop?.classList.remove("open"));
       document.getElementById("closeChatBgPicker")?.addEventListener("click", () => bgPop?.classList.remove("open"));
