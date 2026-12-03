@@ -6636,9 +6636,6 @@
 
     document.getElementById("myIdentitySelect").addEventListener("change", e => {
       state.myIdentity = e.target.value;
-      if (state.myIdentity !== "__auto__") {
-        state.detectedMyName = state.myIdentity;
-      }
       renderActiveChat();
     });
 
@@ -8060,12 +8057,15 @@
     });
     document.getElementById("btnChatMax").addEventListener("click", () => {
       const cw = document.getElementById("chatWindow");
-      cw.classList.toggle("maximized");
+      const nowMax = cw.classList.toggle("maximized");
+      if (!nowMax && typeof clampChatPopupToViewport === "function") clampChatPopupToViewport();
       focusDesktopWindow(cw);
     });
     document.getElementById("chatTitlebar").addEventListener("dblclick", e => {
       if (e.target.closest(".wlm-win-controls")) return;
-      document.getElementById("chatWindow").classList.toggle("maximized");
+      const cw = document.getElementById("chatWindow");
+      const nowMax = cw.classList.toggle("maximized");
+      if (!nowMax && typeof clampChatPopupToViewport === "function") clampChatPopupToViewport();
     });
 
     document.getElementById("btnContactsMin").addEventListener("click", () => {
