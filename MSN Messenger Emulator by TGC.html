@@ -370,52 +370,48 @@
     .desktop-area {
       flex: 1;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px 16px 46px 16px;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 8px 10px 40px 10px;
       overflow: hidden;
       position: relative;
     }
 
-    /* Draggable & Floating Desktop Windows (Authentic WLM 8.5 behavior) */
-    .wlm-titlebar {
+    /* Full-Screen Contact List Window */
+    #contactsWindow.contact-list-win {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 100%;
+      flex: 1;
+      position: relative;
+      z-index: 10;
+    }
+
+    #contactsWindow .wlm-titlebar {
+      cursor: default;
+    }
+
+    /* Movable Pop-up Titlebar ONLY on Conversation Window */
+    #chatWindow .wlm-titlebar {
       cursor: grab;
     }
-    .wlm-titlebar:active {
+    #chatWindow .wlm-titlebar:active {
       cursor: grabbing;
     }
 
-    .contact-list-win {
-      width: 356px;
-      min-width: 300px;
-      max-width: 400px;
-      height: min(690px, calc(100% - 16px));
-      position: relative;
-      z-index: 20;
-      transition: box-shadow 0.16s ease;
-    }
-
-    .contact-list-win.floating-pos {
-      position: absolute;
-      margin: 0;
-    }
-
-    .contact-list-win.minimized {
-      display: none !important;
-    }
-
-    /* Floating Individual Conversation Pop-up Window (hidden until double-click on a contact!) */
+    /* Floating Movable Individual Conversation Pop-up (opens ON TOP of full-screen Contacts on double-click!) */
     #chatWindow.chat-win {
       display: none;
       position: absolute;
-      width: min(760px, calc(100vw - 410px));
+      width: min(820px, calc(100% - 64px));
       min-width: 460px;
-      height: min(610px, calc(100% - 28px));
+      height: min(620px, calc(100% - 68px));
       min-height: 420px;
-      z-index: 30;
+      z-index: 80;
       resize: both;
       overflow: hidden;
-      box-shadow: 0 20px 54px rgba(4, 18, 36, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      box-shadow: 0 24px 64px rgba(3, 14, 30, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
     }
 
     #chatWindow.chat-win.popup-open {
@@ -533,11 +529,11 @@
       .desktop-area {
         padding: 8px 8px 42px 8px;
       }
-      .contact-list-win {
+      #contactsWindow.contact-list-win {
         width: 100% !important;
-        max-width: 420px !important;
+        max-width: none !important;
         min-width: 0 !important;
-        height: calc(100% - 8px);
+        height: 100%;
       }
       .chat-win.popup-open {
         left: 6px !important;
@@ -5868,58 +5864,38 @@
     /* =========================================================================
        9. FLOATING DESKTOP WINDOWS MANAGER (SINGLE CONTACT LIST + POP-UP CHATS)
        ========================================================================= */
-    let topWindowZ = 40;
     function focusDesktopWindow(winEl) {
       if (!winEl) return;
-      topWindowZ++;
-      winEl.style.zIndex = String(topWindowZ);
       const cw = document.getElementById("chatWindow");
       const mw = document.getElementById("contactsWindow");
-      if (cw) cw.classList.toggle("focused", winEl === cw);
-      document.getElementById("taskbarContactsBtn")?.classList.toggle("active", winEl === mw && !mw.classList.contains("minimized"));
+      // Chat popup always floats ABOVE the full-screen contacts window
+      if (cw) {
+        cw.style.zIndex = "80";
+        cw.classList.toggle("focused", winEl === cw);
+      }
+      if (mw) mw.style.zIndex = "10";
+      document.getElementById("taskbarContactsBtn")?.classList.toggle("active", winEl === mw);
       renderTaskbarChats();
     }
 
     function positionPopupNearContacts() {
       const desk = document.querySelector(".desktop-area");
-      const contactsWin = document.getElementById("contactsWindow");
       const chatWin = document.getElementById("chatWindow");
       if (!desk || !chatWin) return;
       const deskRect = desk.getBoundingClientRect();
       if (deskRect.width <= 860) return;
 
-      if (contactsWin && !contactsWin.classList.contains("floating-pos")) {
-        const cW = contactsWin.offsetWidth || 356;
-        const cH = contactsWin.offsetHeight || Math.min(690, deskRect.height - 20);
-        const targetChatW = Math.min(760, Math.max(480, deskRect.width - cW - 56));
-        const totalW = cW + 18 + targetChatW;
-        const startX = Math.max(16, Math.round((deskRect.width - totalW) / 2));
-        const startY = Math.max(10, Math.round((deskRect.height - 40 - cH) / 2));
-
-        contactsWin.classList.add("floating-pos");
-        contactsWin.style.left = startX + "px";
-        contactsWin.style.top = startY + "px";
-        contactsWin.style.height = cH + "px";
-
-        chatWin.style.width = targetChatW + "px";
-        chatWin.style.height = Math.min(610, deskRect.height - 54) + "px";
-        chatWin.style.left = (startX + cW + 18) + "px";
-        chatWin.style.top = Math.max(14, startY + 12) + "px";
-      } else if (!state.chatPopupPositioned) {
-        const cRect = contactsWin ? contactsWin.getBoundingClientRect() : { right: 380, top: 60 };
-        const chatW = Math.min(760, Math.max(480, deskRect.width - 420));
-        const chatH = Math.min(610, deskRect.height - 54);
-        let left = (cRect.right - deskRect.left) + 18;
-        if (left + chatW > deskRect.width - 12) {
-          left = Math.max(16, deskRect.width - chatW - 20);
-        }
-        const top = Math.max(12, Math.min(deskRect.height - chatH - 44, (cRect.top - deskRect.top) + 10));
+      if (!state.chatPopupPositioned) {
+        const chatW = Math.min(820, Math.max(520, deskRect.width - 140));
+        const chatH = Math.min(600, Math.max(440, deskRect.height - 74));
+        const left = Math.max(20, Math.round((deskRect.width - chatW) / 2));
+        const top = Math.max(18, Math.round((deskRect.height - 36 - chatH) / 2));
         chatWin.style.width = chatW + "px";
         chatWin.style.height = chatH + "px";
-        chatWin.style.left = Math.round(left) + "px";
-        chatWin.style.top = Math.round(top) + "px";
+        chatWin.style.left = left + "px";
+        chatWin.style.top = top + "px";
+        state.chatPopupPositioned = true;
       }
-      state.chatPopupPositioned = true;
     }
 
     function openChatPopup(contactId) {
@@ -6040,7 +6016,6 @@
       winEl.addEventListener("mousedown", () => focusDesktopWindow(winEl));
     }
 
-    makeWindowDraggable(document.getElementById("contactsWindow"), document.getElementById("contactsTitlebar"));
     makeWindowDraggable(document.getElementById("chatWindow"), document.getElementById("chatTitlebar"));
 
     document.getElementById("btnChatClose").addEventListener("click", () => closeChatPopup());
@@ -6059,17 +6034,20 @@
     });
 
     document.getElementById("btnContactsMin").addEventListener("click", () => {
-      const mw = document.getElementById("contactsWindow");
-      mw.classList.add("minimized");
-      document.getElementById("taskbarContactsBtn").classList.remove("active");
+      // Minimize open chat popup so full-screen contacts view is unobstructed
+      const cw = document.getElementById("chatWindow");
+      if (cw && cw.classList.contains("popup-open")) {
+        cw.classList.add("minimized");
+        renderTaskbarChats();
+      }
     });
     document.getElementById("btnContactsClose").addEventListener("click", openLoginPage);
     document.getElementById("taskbarContactsBtn").addEventListener("click", () => {
-      const mw = document.getElementById("contactsWindow");
-      if (mw.classList.contains("minimized")) {
-        mw.classList.remove("minimized");
+      const cw = document.getElementById("chatWindow");
+      if (cw && cw.classList.contains("popup-open") && !cw.classList.contains("minimized")) {
+        cw.classList.add("minimized");
       }
-      focusDesktopWindow(mw);
+      focusDesktopWindow(document.getElementById("contactsWindow"));
     });
 
     document.addEventListener("keydown", e => {
